@@ -8,6 +8,16 @@ use Ascent\Chatbot\Infrastructure\Persistence\AppearanceStore;
 
 final class AppearancePage
 {
+    private const COLOR_KEYS = [
+        'primary_color',
+        'button_text_color',
+        'header_background_color',
+        'header_text_color',
+        'panel_background_color',
+        'message_background_color',
+        'message_text_color',
+    ];
+
     public function register(): void
     {
         add_submenu_page(
@@ -22,10 +32,9 @@ final class AppearancePage
 
     public function enqueueAssets(string $hook): void
     {
-        if (! in_array($hook, [
-            'ascent-chatbot_page_ascent-chatbot-appearance',
-            'ascent-chatbot_page_ascent-chatbot-setup',
-        ], true)) {
+        $appearancePage = $hook === 'ascent-chatbot_page_ascent-chatbot-appearance';
+        $setupPage = $hook === 'ascent-chatbot_page_ascent-chatbot-setup';
+        if (! $appearancePage && ! $setupPage) {
             return;
         }
 
@@ -35,6 +44,12 @@ final class AppearancePage
             [],
             ASCENT_CHATBOT_VERSION
         );
+        $setupStep = isset($_GET['step']) && is_scalar($_GET['step']) ? (int) $_GET['step'] : 1;
+        if ($setupPage && $setupStep !== 2) {
+            return;
+        }
+
+        wp_enqueue_media();
         wp_enqueue_script(
             'ascent_chatbot_admin_appearance',
             ASCENT_CHATBOT_URL . 'resources/assets/admin/appearance.js',
@@ -54,7 +69,7 @@ final class AppearancePage
             echo esc_html__('Apariencia guardada.', 'ascent-chatbot');
             echo '</p></div>';
         }
-        echo '<p>' . esc_html__('Vista previa administrativa; el widget público se agregará más adelante.', 'ascent-chatbot') . '</p>';
+        echo '<p>' . esc_html__('Personaliza la vista previa. El widget público se agregará más adelante.', 'ascent-chatbot') . '</p>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="ascent_chatbot_save_appearance">';
         wp_nonce_field('ascent_chatbot_save_appearance');
@@ -77,49 +92,177 @@ final class AppearancePage
 
     public function renderFields(array $appearance): void
     {
-        $color = (string) ($appearance['primary_color'] ?? '#2563eb');
-        $message = (string) ($appearance['welcome_message'] ?? '');
-        $position = (string) ($appearance['position'] ?? 'right');
+        $appearance = array_merge((new AppearanceStore())->get(), $appearance);
+        foreach (self::COLOR_KEYS as $key) {
+            $appearance[$key] = $this->validColor((string) $appearance[$key], '#2563eb');
+        }
+        $iconId = absint($appearance['button_icon_attachment_id']);
+        $iconUrl = $iconId > 0 && wp_attachment_is_image($iconId)
+            ? wp_get_attachment_image_url($iconId, 'thumbnail')
+            : false;
 
         echo '<div class="ascent-chatbot-appearance-layout"><div>';
         echo '<table class="form-table" role="presentation"><tbody>';
-        echo '<tr><th scope="row"><label for="primary_color">' . esc_html__('Color principal', 'ascent-chatbot') . '</label></th><td>';
-        echo '<input id="primary_color" name="primary_color" type="color" value="' . esc_attr($color) . '">';
+        $this->section(__('Identidad', 'ascent-chatbot'));
+        $this->textField('chat_title', __('Título del chat', 'ascent-chatbot'), (string) $appearance['chat_title'], 80);
+        $this->textField('welcome_message', __('Mensaje de bienvenida', 'ascent-chatbot'), (string) $appearance['welcome_message'], 160);
+        $this->section(__('Colores', 'ascent-chatbot'));
+        foreach ($this->colorLabels() as $key => $label) {
+            $this->colorField($key, $label, (string) $appearance[$key]);
+        }
+        $this->section(__('Botón', 'ascent-chatbot'));
+        $this->selectField('button_icon', __('Icono', 'ascent-chatbot'), (string) $appearance['button_icon'], [
+            'chat' => __('Chat', 'ascent-chatbot'),
+            'sparkle' => __('Estrella', 'ascent-chatbot'),
+            'cart' => __('Carrito', 'ascent-chatbot'),
+            'custom' => __('Imagen personalizada', 'ascent-chatbot'),
+        ]);
+        echo '<tr><th scope="row">' . esc_html__('Imagen del icono', 'ascent-chatbot') . '</th><td>';
+        echo '<input type="hidden" id="button_icon_attachment_id" name="button_icon_attachment_id" value="' . esc_attr((string) $iconId) . '">';
+        echo '<button type="button" class="button" data-ascent-select-icon data-title="' . esc_attr__('Elegir imagen del icono', 'ascent-chatbot') . '" data-button="' . esc_attr__('Usar como icono', 'ascent-chatbot') . '">';
+        echo esc_html__('Elegir imagen', 'ascent-chatbot') . '</button> ';
+        echo '<button type="button" class="button" data-ascent-remove-icon>' . esc_html__('Quitar imagen', 'ascent-chatbot') . '</button>';
+        echo '<p class="description">' . esc_html__('Usa una imagen de la biblioteca de WordPress si eliges «Imagen personalizada».', 'ascent-chatbot') . '</p>';
         echo '</td></tr>';
-        echo '<tr><th scope="row"><label for="welcome_message">' . esc_html__('Mensaje de bienvenida', 'ascent-chatbot') . '</label></th><td>';
-        echo '<input id="welcome_message" name="welcome_message" type="text" class="regular-text" maxlength="160" value="' . esc_attr($message) . '">';
-        echo '</td></tr>';
-        echo '<tr><th scope="row"><label for="chat_position">' . esc_html__('Posición del chat', 'ascent-chatbot') . '</label></th><td>';
-        echo '<select id="chat_position" name="chat_position">';
-        echo '<option value="right"' . selected($position, 'right', false) . '>' . esc_html__('Derecha', 'ascent-chatbot') . '</option>';
-        echo '<option value="left"' . selected($position, 'left', false) . '>' . esc_html__('Izquierda', 'ascent-chatbot') . '</option>';
-        echo '</select></td></tr></tbody></table></div>';
+        $this->selectField('button_shape', __('Forma del botón', 'ascent-chatbot'), (string) $appearance['button_shape'], [
+            'circle' => __('Círculo', 'ascent-chatbot'),
+            'rounded' => __('Cuadrado redondeado', 'ascent-chatbot'),
+            'square' => __('Cuadrado', 'ascent-chatbot'),
+        ]);
+        $this->selectField('button_size', __('Tamaño del botón', 'ascent-chatbot'), (string) $appearance['button_size'], [
+            'small' => __('Pequeño', 'ascent-chatbot'),
+            'medium' => __('Mediano', 'ascent-chatbot'),
+            'large' => __('Grande', 'ascent-chatbot'),
+        ]);
+        $this->selectField('chat_position', __('Posición del chat', 'ascent-chatbot'), (string) $appearance['position'], [
+            'right' => __('Derecha', 'ascent-chatbot'),
+            'left' => __('Izquierda', 'ascent-chatbot'),
+        ]);
+        echo '</tbody></table></div>';
+
         echo '<div class="ascent-chatbot-preview-wrap"><h2>' . esc_html__('Vista previa', 'ascent-chatbot') . '</h2>';
-        echo '<div class="ascent-chatbot-preview" data-ascent-preview data-position="' . esc_attr($position) . '" style="--ascent-chatbot-primary:' . esc_attr($color) . '">';
-        echo '<div class="ascent-chatbot-preview__bubble">';
-        echo '<strong>' . esc_html__('ASCENT Chatbot', 'ascent-chatbot') . '</strong>';
-        echo '<p data-ascent-preview-message>' . esc_html($message) . '</p>';
-        echo '</div><span class="ascent-chatbot-preview__launcher" aria-hidden="true">✦</span>';
-        echo '</div></div></div>';
+        echo '<div class="ascent-chatbot-preview" data-ascent-preview data-position="' . esc_attr((string) $appearance['position']) . '" data-icon="' . esc_attr((string) $appearance['button_icon']) . '" data-shape="' . esc_attr((string) $appearance['button_shape']) . '" data-size="' . esc_attr((string) $appearance['button_size']) . '"';
+        echo ' style="' . esc_attr($this->previewStyle($appearance)) . '">';
+        echo '<div class="ascent-chatbot-preview__window">';
+        echo '<div class="ascent-chatbot-preview__header" data-ascent-preview-title>' . esc_html((string) $appearance['chat_title']) . '</div>';
+        echo '<div class="ascent-chatbot-preview__body"><p data-ascent-preview-message>' . esc_html((string) $appearance['welcome_message']) . '</p></div>';
+        echo '</div><span class="ascent-chatbot-preview__launcher" aria-hidden="true">';
+        echo '<span class="dashicons dashicons-format-chat" data-ascent-icon="chat"></span>';
+        echo '<span class="dashicons dashicons-star-filled" data-ascent-icon="sparkle"></span>';
+        echo '<span class="dashicons dashicons-cart" data-ascent-icon="cart"></span>';
+        echo '<img data-ascent-custom-icon' . ($iconUrl ? ' src="' . esc_url($iconUrl) . '"' : '') . ' alt="">';
+        echo '</span></div></div></div>';
     }
 
     public function appearanceFromPost(): array
     {
-        $color = sanitize_hex_color($this->postedText('primary_color'));
-        if ($color === null || ! preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
-            wp_die(esc_html__('El color principal debe tener seis dígitos hexadecimales.', 'ascent-chatbot'));
+        $colors = [];
+        foreach (self::COLOR_KEYS as $key) {
+            $value = sanitize_hex_color($this->postedText($key));
+            if ($value === null || ! preg_match('/^#[0-9a-fA-F]{6}$/', $value)) {
+                wp_die(esc_html__('Todos los colores deben tener seis dígitos hexadecimales.', 'ascent-chatbot'));
+            }
+            $colors[$key] = $value;
         }
 
-        $position = $this->postedText('chat_position');
-        if (! in_array($position, ['left', 'right'], true)) {
-            wp_die(esc_html__('La posición del chat no es válida.', 'ascent-chatbot'));
+        $title = sanitize_text_field($this->postedText('chat_title'));
+        if ($title === '') {
+            wp_die(esc_html__('El título del chat no puede estar vacío.', 'ascent-chatbot'));
         }
 
-        return [
-            'primary_color' => $color,
+        $position = $this->allowedValue('chat_position', ['left', 'right']);
+        $shape = $this->allowedValue('button_shape', ['circle', 'rounded', 'square']);
+        $size = $this->allowedValue('button_size', ['small', 'medium', 'large']);
+        $icon = $this->allowedValue('button_icon', ['chat', 'sparkle', 'cart', 'custom']);
+        $iconId = absint($this->postedText('button_icon_attachment_id'));
+        if ($icon === 'custom' && ($iconId === 0 || ! wp_attachment_is_image($iconId))) {
+            wp_die(esc_html__('Elige una imagen válida para el icono personalizado.', 'ascent-chatbot'));
+        }
+
+        return array_merge($colors, [
+            'chat_title' => $title,
             'welcome_message' => sanitize_text_field($this->postedText('welcome_message')),
             'position' => $position,
+            'button_shape' => $shape,
+            'button_size' => $size,
+            'button_icon' => $icon,
+            'button_icon_attachment_id' => $iconId,
+        ]);
+    }
+
+    private function previewStyle(array $appearance): string
+    {
+        $keys = [
+            '--ascent-chatbot-primary' => 'primary_color',
+            '--ascent-chatbot-button-text' => 'button_text_color',
+            '--ascent-chatbot-header' => 'header_background_color',
+            '--ascent-chatbot-header-text' => 'header_text_color',
+            '--ascent-chatbot-panel' => 'panel_background_color',
+            '--ascent-chatbot-message-bg' => 'message_background_color',
+            '--ascent-chatbot-message-text' => 'message_text_color',
         ];
+        $parts = [];
+        foreach ($keys as $variable => $key) {
+            $parts[] = $variable . ':' . $appearance[$key];
+        }
+        return implode(';', $parts);
+    }
+
+    private function validColor(string $value, string $fallback): string
+    {
+        $color = sanitize_hex_color($value);
+        return $color !== null && preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? $color : $fallback;
+    }
+
+    private function colorLabels(): array
+    {
+        return [
+            'primary_color' => __('Color del botón', 'ascent-chatbot'),
+            'button_text_color' => __('Color del icono', 'ascent-chatbot'),
+            'header_background_color' => __('Fondo del encabezado', 'ascent-chatbot'),
+            'header_text_color' => __('Texto del encabezado', 'ascent-chatbot'),
+            'panel_background_color' => __('Fondo de la ventana', 'ascent-chatbot'),
+            'message_background_color' => __('Fondo del mensaje', 'ascent-chatbot'),
+            'message_text_color' => __('Texto del mensaje', 'ascent-chatbot'),
+        ];
+    }
+
+    private function section(string $label): void
+    {
+        echo '<tr class="ascent-chatbot-form-section"><th colspan="2">' . esc_html($label) . '</th></tr>';
+    }
+
+    private function textField(string $key, string $label, string $value, int $maxLength): void
+    {
+        echo '<tr><th scope="row"><label for="' . esc_attr($key) . '">' . esc_html($label) . '</label></th><td>';
+        echo '<input id="' . esc_attr($key) . '" name="' . esc_attr($key) . '" type="text" class="regular-text" maxlength="' . esc_attr((string) $maxLength) . '" value="' . esc_attr($value) . '">';
+        echo '</td></tr>';
+    }
+
+    private function colorField(string $key, string $label, string $value): void
+    {
+        echo '<tr><th scope="row"><label for="' . esc_attr($key) . '">' . esc_html($label) . '</label></th><td>';
+        echo '<input id="' . esc_attr($key) . '" name="' . esc_attr($key) . '" type="color" value="' . esc_attr($value) . '">';
+        echo '</td></tr>';
+    }
+
+    private function selectField(string $key, string $label, string $value, array $options): void
+    {
+        echo '<tr><th scope="row"><label for="' . esc_attr($key) . '">' . esc_html($label) . '</label></th><td>';
+        echo '<select id="' . esc_attr($key) . '" name="' . esc_attr($key) . '">';
+        foreach ($options as $option => $text) {
+            echo '<option value="' . esc_attr($option) . '"' . selected($value, $option, false) . '>' . esc_html($text) . '</option>';
+        }
+        echo '</select></td></tr>';
+    }
+
+    private function allowedValue(string $key, array $allowed): string
+    {
+        $value = $this->postedText($key);
+        if (! in_array($value, $allowed, true)) {
+            wp_die(esc_html__('Una opción de apariencia no es válida.', 'ascent-chatbot'));
+        }
+        return $value;
     }
 
     private function postedText(string $key): string

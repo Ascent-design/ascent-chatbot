@@ -29,9 +29,20 @@ final class AppearanceStore
     private static function defaults(): array
     {
         return [
+            'chat_title' => 'ASCENT Chatbot',
             'primary_color' => '#2563eb',
+            'header_background_color' => '#2563eb',
+            'header_text_color' => '#ffffff',
+            'panel_background_color' => '#f4f7fb',
+            'message_background_color' => '#ffffff',
+            'message_text_color' => '#1d2327',
+            'button_text_color' => '#ffffff',
             'welcome_message' => 'Hola, ¿en qué podemos ayudarte?',
             'position' => 'right',
+            'button_shape' => 'circle',
+            'button_size' => 'medium',
+            'button_icon' => 'chat',
+            'button_icon_attachment_id' => 0,
         ];
     }
 }

@@ -122,8 +122,34 @@ final class SetupWizardPage
         echo '<dl class="ascent-chatbot-summary">';
         $this->summaryRow(__('Negocio', 'ascent-chatbot'), (string) $business['name']);
         $this->summaryRow(__('Correo de contacto', 'ascent-chatbot'), (string) $business['contact_email']);
-        $this->summaryRow(__('Color principal', 'ascent-chatbot'), (string) $appearance['primary_color']);
+        $this->summaryRow(__('Título del chat', 'ascent-chatbot'), (string) $appearance['chat_title']);
+        $this->summaryRow(__('Color del botón', 'ascent-chatbot'), (string) $appearance['primary_color']);
+        $this->summaryRow(__('Color del icono', 'ascent-chatbot'), (string) $appearance['button_text_color']);
+        $this->summaryRow(__('Fondo del encabezado', 'ascent-chatbot'), (string) $appearance['header_background_color']);
+        $this->summaryRow(__('Texto del encabezado', 'ascent-chatbot'), (string) $appearance['header_text_color']);
+        $this->summaryRow(__('Fondo de la ventana', 'ascent-chatbot'), (string) $appearance['panel_background_color']);
+        $this->summaryRow(__('Fondo del mensaje', 'ascent-chatbot'), (string) $appearance['message_background_color']);
+        $this->summaryRow(__('Texto del mensaje', 'ascent-chatbot'), (string) $appearance['message_text_color']);
         $this->summaryRow(__('Mensaje de bienvenida', 'ascent-chatbot'), (string) $appearance['welcome_message']);
+        $icons = [
+            'chat' => __('Chat', 'ascent-chatbot'),
+            'sparkle' => __('Estrella', 'ascent-chatbot'),
+            'cart' => __('Carrito', 'ascent-chatbot'),
+            'custom' => __('Imagen personalizada', 'ascent-chatbot'),
+        ];
+        $shapes = [
+            'circle' => __('Círculo', 'ascent-chatbot'),
+            'rounded' => __('Cuadrado redondeado', 'ascent-chatbot'),
+            'square' => __('Cuadrado', 'ascent-chatbot'),
+        ];
+        $sizes = [
+            'small' => __('Pequeño', 'ascent-chatbot'),
+            'medium' => __('Mediano', 'ascent-chatbot'),
+            'large' => __('Grande', 'ascent-chatbot'),
+        ];
+        $this->summaryRow(__('Icono', 'ascent-chatbot'), $icons[$appearance['button_icon']] ?? $icons['chat']);
+        $this->summaryRow(__('Forma del botón', 'ascent-chatbot'), $shapes[$appearance['button_shape']] ?? $shapes['circle']);
+        $this->summaryRow(__('Tamaño del botón', 'ascent-chatbot'), $sizes[$appearance['button_size']] ?? $sizes['medium']);
         $this->summaryRow(__('Posición del chat', 'ascent-chatbot'), $appearance['position'] === 'left' ? __('Izquierda', 'ascent-chatbot') : __('Derecha', 'ascent-chatbot'));
         echo '</dl>';
         echo '<p>' . esc_html__('Finalizar marca el setup como completado. No publica todavía un widget.', 'ascent-chatbot') . '</p>';
