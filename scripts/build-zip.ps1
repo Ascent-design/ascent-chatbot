@@ -5,7 +5,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
-    $OutputPath = Join-Path $projectRoot 'dist\ascent-chatbot-0.1.0.zip'
+    $pluginFile = Get-Content -LiteralPath (Join-Path $projectRoot 'ascent-chatbot.php') -Raw
+    if ($pluginFile -notmatch '(?m)^\s*\*\s*Version:\s*(\d+\.\d+\.\d+)\s*$') {
+        throw 'No se encontró la versión del plugin.'
+    }
+    $OutputPath = Join-Path $projectRoot ("dist\ascent-chatbot-" + $Matches[1] + '.zip')
 }
 $OutputPath = [System.IO.Path]::GetFullPath($OutputPath)
 

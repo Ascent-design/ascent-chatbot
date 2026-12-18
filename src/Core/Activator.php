@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Ascent\Chatbot\Core;
 
+use Ascent\Chatbot\Infrastructure\Persistence\SettingsStore;
+
 final class Activator
 {
     public const OPTION_NAME = 'ascent_chatbot_settings';
 
     public static function activate(): void
+    {
+        self::ensureOptions();
+    }
+
+    public static function ensureOptions(): void
     {
         $defaults = [
             'plugin_version' => ASCENT_CHATBOT_VERSION,
@@ -19,18 +26,14 @@ final class Activator
         $settings = get_option(self::OPTION_NAME, null);
         if ($settings === null) {
             add_option(self::OPTION_NAME, $defaults, '', false);
-            return;
+        } elseif (is_array($settings)) {
+            $updated = array_merge($defaults, $settings);
+            $updated['plugin_version'] = ASCENT_CHATBOT_VERSION;
+            if ($updated !== $settings) {
+                update_option(self::OPTION_NAME, $updated, false);
+            }
         }
 
-        if (! is_array($settings)) {
-            return;
-        }
-
-        $updated = array_merge($defaults, $settings);
-        $updated['plugin_version'] = ASCENT_CHATBOT_VERSION;
-
-        if ($updated !== $settings) {
-            update_option(self::OPTION_NAME, $updated, false);
-        }
+        (new SettingsStore())->ensureBusinessDefaults();
     }
 }
