@@ -1,6 +1,6 @@
 # ASCENT Chatbot
 
-Plugin privado de WordPress. La versión 0.3.1 amplía el asistente inicial y la apariencia configurable. Requiere PHP 8.1 o superior. WooCommerce es opcional.
+Plugin privado de WordPress. La versión 0.4.0 añade reglas por palabras clave y respuestas de texto a la configuración y apariencia existentes. Requiere PHP 8.1 o superior. WooCommerce es opcional.
 
 ## Instalación local
 
@@ -11,11 +11,14 @@ Plugin privado de WordPress. La versión 0.3.1 amplía el asistente inicial y la
 5. Abre **ASCENT Chatbot → Configuración** para editar el nombre, descripción y correo del negocio, y el ajuste general de habilitación.
 6. Abre **ASCENT Chatbot → Configuración inicial**. Revisa los datos del negocio, elige color, mensaje y posición, y finaliza el asistente.
 7. Abre **ASCENT Chatbot → Apariencia** para cambiar título, mensaje, colores, icono, forma y tamaño del botón, y posición. La vista previa se actualiza al editar.
-8. Desactiva y reactiva el plugin para verificar que se conservan `ascent_chatbot_settings`, `ascent_chatbot_business` y `ascent_chatbot_appearance`.
+8. Abre **ASCENT Chatbot → Reglas y respuestas** para crear, editar, activar o borrar reglas. Cada regla admite hasta 20 palabras o frases clave separadas por líneas o comas, una respuesta de texto y una prioridad entre 0 y 1000. La prioridad más alta se evalúa primero; a igual prioridad, gana la regla creada antes. Configura la respuesta de respaldo y usa **Probar una pregunta** para comprobar el resultado sin guardar la pregunta.
+9. Desactiva y reactiva el plugin para verificar que se conservan `ascent_chatbot_settings`, `ascent_chatbot_business`, `ascent_chatbot_appearance` y `ascent_chatbot_rules`.
 
 El icono puede ser Chat, Estrella, Carrito o una imagen elegida de la biblioteca multimedia de WordPress. La opción guarda el ID de la imagen, no una URL externa. La vista previa es administrativa; aún no hay widget público.
 
-La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.3.1`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business` y `ascent_chatbot_appearance`. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos. El ajuste de habilitación y la vista previa aún no muestran un chat público.
+La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.4.0`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance` y `ascent_chatbot_rules`. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos. El ajuste de habilitación y la vista previa aún no muestran un chat público.
+
+Las coincidencias ignoran mayúsculas y tildes y respetan límites de palabras. El motor de respuestas es PHP puro, sin IA ni servicios externos. La prueba administrativa utiliza las reglas guardadas y no almacena preguntas.
 
 ## Dependencias y autoloading
 
@@ -23,7 +26,7 @@ Desde la raíz del proyecto, ejecuta `composer install --no-dev --optimize-autol
 
 ## ZIP instalable
 
-En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.3.1.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
+En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.4.0.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
 
 En WordPress también puedes instalarlo mediante **Plugins → Añadir nuevo → Subir plugin**. No hay migraciones ni eliminación de datos en esta fase.
 
