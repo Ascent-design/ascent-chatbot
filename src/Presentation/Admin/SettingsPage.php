@@ -37,11 +37,7 @@ final class SettingsPage
         echo '<input type="hidden" name="action" value="ascent_chatbot_save_settings">';
         wp_nonce_field('ascent_chatbot_save_settings');
         echo '<table class="form-table" role="presentation"><tbody>';
-        $this->textField('business_name', __('Nombre del negocio', 'ascent-chatbot'), (string) $business['name']);
-        echo '<tr><th scope="row"><label for="business_description">' . esc_html__('Descripción', 'ascent-chatbot') . '</label></th><td>';
-        echo '<textarea id="business_description" name="business_description" class="large-text" rows="4">' . esc_textarea((string) $business['description']) . '</textarea>';
-        echo '</td></tr>';
-        $this->textField('contact_email', __('Correo de contacto', 'ascent-chatbot'), (string) $business['contact_email'], 'email');
+        $this->renderBusinessFields($business);
         echo '<tr><th scope="row">' . esc_html__('Estado general', 'ascent-chatbot') . '</th><td><label>';
         echo '<input type="checkbox" name="chatbot_enabled" value="1" ' . checked(! empty($settings['chatbot_enabled']), true, false) . '> ';
         echo esc_html__('Chatbot habilitado', 'ascent-chatbot') . '</label>';
@@ -56,18 +52,10 @@ final class SettingsPage
         $this->requirePermission();
         check_admin_referer('ascent_chatbot_save_settings');
 
-        $name = sanitize_text_field($this->postedText('business_name'));
-        $description = sanitize_textarea_field($this->postedText('business_description'));
-        $email = sanitize_email($this->postedText('contact_email'));
-        if ($email !== '' && ! is_email($email)) {
-            wp_die(esc_html__('El correo de contacto no es válido.', 'ascent-chatbot'));
-        }
-
-        (new SettingsStore())->save([
-            'name' => $name,
-            'description' => $description,
-            'contact_email' => $email,
-        ], isset($_POST['chatbot_enabled']) && $_POST['chatbot_enabled'] === '1');
+        (new SettingsStore())->save(
+            $this->businessFromPost(),
+            isset($_POST['chatbot_enabled']) && $_POST['chatbot_enabled'] === '1'
+        );
 
         wp_safe_redirect(add_query_arg(
             ['page' => 'ascent-chatbot-settings', 'saved' => '1'],
@@ -81,6 +69,31 @@ final class SettingsPage
         if (! current_user_can('manage_options')) {
             wp_die(esc_html__('No tienes permiso para modificar esta configuración.', 'ascent-chatbot'));
         }
+    }
+
+    public function renderBusinessFields(array $business): void
+    {
+        $this->textField('business_name', __('Nombre del negocio', 'ascent-chatbot'), (string) ($business['name'] ?? ''));
+        echo '<tr><th scope="row"><label for="business_description">' . esc_html__('Descripción', 'ascent-chatbot') . '</label></th><td>';
+        echo '<textarea id="business_description" name="business_description" class="large-text" rows="4">' . esc_textarea((string) ($business['description'] ?? '')) . '</textarea>';
+        echo '</td></tr>';
+        $this->textField('contact_email', __('Correo de contacto', 'ascent-chatbot'), (string) ($business['contact_email'] ?? ''), 'email');
+    }
+
+    public function businessFromPost(): array
+    {
+        $name = sanitize_text_field($this->postedText('business_name'));
+        $description = sanitize_textarea_field($this->postedText('business_description'));
+        $email = sanitize_email($this->postedText('contact_email'));
+        if ($email !== '' && ! is_email($email)) {
+            wp_die(esc_html__('El correo de contacto no es válido.', 'ascent-chatbot'));
+        }
+
+        return [
+            'name' => $name,
+            'description' => $description,
+            'contact_email' => $email,
+        ];
     }
 
     private function textField(string $key, string $label, string $value, string $type = 'text'): void

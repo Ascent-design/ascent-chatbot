@@ -18,5 +18,8 @@ foreach ($file in @('ascent-chatbot.php', 'autoload.php')) {
     Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination $target -Force
 }
 Copy-Item -LiteralPath (Join-Path $projectRoot 'src') -Destination $target -Recurse -Force
+if (Test-Path -LiteralPath (Join-Path $projectRoot 'resources')) {
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'resources') -Destination $target -Recurse -Force
+}
 
 Write-Output "Código actualizado en $target"

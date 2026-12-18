@@ -40,6 +40,10 @@ final class StatusPage
         $this->renderStatus(__('WooCommerce disponible', 'ascent-chatbot'), $woocommerceAvailable);
         $this->renderStatus(__('Configuración inicial completada', 'ascent-chatbot'), $setupCompleted);
         echo '</ul>';
+        if (! $setupCompleted) {
+            echo '<p><a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=ascent-chatbot-setup')) . '">';
+            echo esc_html__('Iniciar configuración inicial', 'ascent-chatbot') . '</a></p>';
+        }
         echo '</div>';
     }
 

@@ -35,10 +35,29 @@ final class SettingsStore
 
     public function save(array $business, bool $enabled): void
     {
+        $this->saveBusiness($business);
+        $this->saveGeneral($enabled);
+    }
+
+    public function saveBusiness(array $business): void
+    {
         update_option(self::BUSINESS_OPTION, array_merge($this->business(), $business), false);
+    }
+
+    public function saveGeneral(bool $enabled): void
+    {
         update_option(
             Activator::OPTION_NAME,
             array_merge($this->settings(), ['chatbot_enabled' => $enabled]),
+            false
+        );
+    }
+
+    public function completeSetup(): void
+    {
+        update_option(
+            Activator::OPTION_NAME,
+            array_merge($this->settings(), ['setup_completed' => true]),
             false
         );
     }

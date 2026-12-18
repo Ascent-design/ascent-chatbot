@@ -1,0 +1,99 @@
+.ascent-chatbot-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ascent-chatbot-steps li {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.ascent-chatbot-steps .is-current {
+    border-color: #2271b1;
+    color: #135e96;
+    font-weight: 600;
+}
+
+.ascent-chatbot-appearance-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 620px) minmax(260px, 320px);
+    align-items: start;
+    gap: 2rem;
+}
+
+.ascent-chatbot-preview-wrap h2 {
+    margin-top: 0;
+}
+
+.ascent-chatbot-preview {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-height: 220px;
+    padding: 1rem;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    background: #f4f7fb;
+}
+
+.ascent-chatbot-preview[data-position="left"] {
+    align-items: flex-start;
+}
+
+.ascent-chatbot-preview__bubble {
+    width: min(100%, 240px);
+    padding: 0.85rem;
+    border-top: 4px solid var(--ascent-chatbot-primary);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 10%);
+}
+
+.ascent-chatbot-preview__bubble p {
+    margin-bottom: 0;
+}
+
+.ascent-chatbot-preview__launcher {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ascent-chatbot-primary);
+    color: #fff;
+    font-size: 1.3rem;
+}
+
+.ascent-chatbot-summary {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) minmax(200px, 520px);
+    gap: 0.7rem 1rem;
+    max-width: 720px;
+    padding: 1rem;
+    border: 1px solid #c3c4c7;
+    background: #fff;
+}
+
+.ascent-chatbot-summary dt {
+    font-weight: 600;
+}
+
+.ascent-chatbot-summary dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .ascent-chatbot-appearance-layout {
+        grid-template-columns: 1fr;
+    }
+}
