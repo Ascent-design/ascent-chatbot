@@ -7,6 +7,7 @@ namespace Ascent\Chatbot\Core;
 use Ascent\Chatbot\Infrastructure\Persistence\SettingsStore;
 use Ascent\Chatbot\Infrastructure\Persistence\AppearanceStore;
 use Ascent\Chatbot\Infrastructure\Persistence\RulesStore;
+use Ascent\Chatbot\Infrastructure\Persistence\MenuStore;
 
 final class Activator
 {
@@ -39,5 +40,6 @@ final class Activator
         (new SettingsStore())->ensureBusinessDefaults();
         (new AppearanceStore())->ensureDefaults();
         (new RulesStore())->ensureDefaults();
+        (new MenuStore())->ensureDefaults();
     }
 }

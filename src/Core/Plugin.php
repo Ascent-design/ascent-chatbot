@@ -9,6 +9,7 @@ use Ascent\Chatbot\Presentation\Admin\SettingsPage;
 use Ascent\Chatbot\Presentation\Admin\AppearancePage;
 use Ascent\Chatbot\Presentation\Admin\SetupWizardPage;
 use Ascent\Chatbot\Presentation\Admin\RulesPage;
+use Ascent\Chatbot\Presentation\Admin\MenusPage;
 
 final class Plugin
 {
@@ -20,12 +21,14 @@ final class Plugin
             $appearancePage = new AppearancePage();
             $setupPage = new SetupWizardPage();
             $rulesPage = new RulesPage();
-            add_action('admin_menu', static function () use ($settingsPage, $appearancePage, $setupPage, $rulesPage): void {
+            $menusPage = new MenusPage();
+            add_action('admin_menu', static function () use ($settingsPage, $appearancePage, $setupPage, $rulesPage, $menusPage): void {
                 (new StatusPage())->register();
                 $settingsPage->register();
                 $setupPage->register();
                 $appearancePage->register();
                 $rulesPage->register();
+                $menusPage->register();
             });
             add_action('admin_post_ascent_chatbot_save_settings', [$settingsPage, 'save']);
             add_action('admin_post_ascent_chatbot_save_appearance', [$appearancePage, 'save']);
@@ -36,6 +39,11 @@ final class Plugin
             add_action('admin_post_ascent_chatbot_save_rule', [$rulesPage, 'saveRule']);
             add_action('admin_post_ascent_chatbot_delete_rule', [$rulesPage, 'deleteRule']);
             add_action('admin_post_ascent_chatbot_save_fallback', [$rulesPage, 'saveFallback']);
+            add_action('admin_post_ascent_chatbot_save_menu', [$menusPage, 'saveMenu']);
+            add_action('admin_post_ascent_chatbot_delete_menu', [$menusPage, 'deleteMenu']);
+            add_action('admin_post_ascent_chatbot_save_root_menu', [$menusPage, 'saveRoot']);
+            add_action('admin_post_ascent_chatbot_save_menu_option', [$menusPage, 'saveOption']);
+            add_action('admin_post_ascent_chatbot_delete_menu_option', [$menusPage, 'deleteOption']);
         }
     }
 
