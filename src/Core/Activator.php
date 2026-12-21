@@ -8,6 +8,7 @@ use Ascent\Chatbot\Infrastructure\Persistence\SettingsStore;
 use Ascent\Chatbot\Infrastructure\Persistence\AppearanceStore;
 use Ascent\Chatbot\Infrastructure\Persistence\RulesStore;
 use Ascent\Chatbot\Infrastructure\Persistence\MenuStore;
+use Ascent\Chatbot\Infrastructure\Persistence\WhatsAppStore;
 
 final class Activator
 {
@@ -41,5 +42,6 @@ final class Activator
         (new AppearanceStore())->ensureDefaults();
         (new RulesStore())->ensureDefaults();
         (new MenuStore())->ensureDefaults();
+        (new WhatsAppStore())->ensureDefaults();
     }
 }

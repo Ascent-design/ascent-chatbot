@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Ascent\Chatbot\Presentation\Widget;
 
 use Ascent\Chatbot\Application\ConversationService;
+use Ascent\Chatbot\Application\WhatsAppLink;
 use Ascent\Chatbot\Infrastructure\Persistence\AppearanceStore;
 use Ascent\Chatbot\Infrastructure\Persistence\SettingsStore;
+use Ascent\Chatbot\Infrastructure\Persistence\WhatsAppStore;
 
 final class ChatWidget
 {
@@ -39,6 +41,16 @@ final class ChatWidget
                 'outOfStock' => __('Agotado', 'ascent-chatbot'),
             ],
         ];
+        $whatsApp = (new WhatsAppStore())->get();
+        $number = (new WhatsAppLink())->normalizeNumber((string) $whatsApp['number']);
+        if (! empty($whatsApp['enabled']) && $number !== '') {
+            $config['whatsapp'] = [
+                'number' => $number,
+                'message' => (string) $whatsApp['message'],
+                'productLabel' => __('Consultar por WhatsApp', 'ascent-chatbot'),
+                'productInterest' => __('Me interesa:', 'ascent-chatbot'),
+            ];
+        }
         wp_add_inline_script(
             'ascent_chatbot_public',
             'window.ascentChatbotPublicConfig = ' . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';',
@@ -96,6 +108,12 @@ final class ChatWidget
         echo '<header class="ascent-chatbot__header"><strong>' . esc_html($title) . '</strong><button type="button" class="ascent-chatbot__close" data-ascent-close aria-label="' . esc_attr__('Cerrar chat', 'ascent-chatbot') . '">×</button></header>';
         echo '<div class="ascent-chatbot__messages" data-ascent-messages role="log" aria-live="polite"></div>';
         echo '<div class="ascent-chatbot__options" data-ascent-options></div>';
+        $whatsApp = (new WhatsAppStore())->get();
+        $whatsAppUrl = ! empty($whatsApp['enabled'])
+            ? (new WhatsAppLink())->build((string) $whatsApp['number'], (string) $whatsApp['message']) : '';
+        if ($whatsAppUrl !== '') {
+            echo '<a class="ascent-chatbot__whatsapp" href="' . esc_url($whatsAppUrl) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Hablar por WhatsApp', 'ascent-chatbot') . '</a>';
+        }
         echo '<form class="ascent-chatbot__form" data-ascent-form><label class="ascent-chatbot__sr-only" for="ascent-chatbot-message">' . esc_html__('Escribe un mensaje', 'ascent-chatbot') . '</label>';
         echo '<input id="ascent-chatbot-message" data-ascent-input type="text" maxlength="300" autocomplete="off" placeholder="' . esc_attr__('Escribe un mensaje…', 'ascent-chatbot') . '" required>';
         echo '<button type="submit" data-ascent-send>' . esc_html__('Enviar', 'ascent-chatbot') . '</button></form>';

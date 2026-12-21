@@ -11,6 +11,7 @@ use Ascent\Chatbot\Presentation\Admin\SetupWizardPage;
 use Ascent\Chatbot\Presentation\Admin\RulesPage;
 use Ascent\Chatbot\Presentation\Admin\MenusPage;
 use Ascent\Chatbot\Presentation\Admin\ProductSearchPage;
+use Ascent\Chatbot\Presentation\Admin\WhatsAppPage;
 use Ascent\Chatbot\Presentation\Rest\MessageController;
 use Ascent\Chatbot\Presentation\Widget\ChatWidget;
 
@@ -28,7 +29,8 @@ final class Plugin
             $rulesPage = new RulesPage();
             $menusPage = new MenusPage();
             $productSearchPage = new ProductSearchPage();
-            add_action('admin_menu', static function () use ($settingsPage, $appearancePage, $setupPage, $rulesPage, $menusPage, $productSearchPage): void {
+            $whatsAppPage = new WhatsAppPage();
+            add_action('admin_menu', static function () use ($settingsPage, $appearancePage, $setupPage, $rulesPage, $menusPage, $productSearchPage, $whatsAppPage): void {
                 (new StatusPage())->register();
                 $settingsPage->register();
                 $setupPage->register();
@@ -36,7 +38,9 @@ final class Plugin
                 $rulesPage->register();
                 $menusPage->register();
                 $productSearchPage->register();
+                $whatsAppPage->register();
             });
+            add_action('admin_post_ascent_chatbot_save_whatsapp', [$whatsAppPage, 'save']);
             add_action('admin_post_ascent_chatbot_save_settings', [$settingsPage, 'save']);
             add_action('admin_post_ascent_chatbot_save_appearance', [$appearancePage, 'save']);
             add_action('admin_post_ascent_chatbot_setup_business', [$setupPage, 'saveBusiness']);

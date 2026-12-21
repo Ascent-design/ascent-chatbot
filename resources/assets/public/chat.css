@@ -120,6 +120,7 @@
   30% { transform: translateY(-4px); opacity: .9; }
 }
 .ascent-chatbot__products { display: grid; gap: 8px; width: 100%; }
+.ascent-chatbot__product-item { display: grid; gap: 4px; }
 .ascent-chatbot__product {
   display: flex;
   align-items: center;
@@ -136,6 +137,20 @@
 .ascent-chatbot__product span { display: grid; min-width: 0; }
 .ascent-chatbot__product strong { font-size: 13px; }
 .ascent-chatbot__product small { color: inherit; opacity: .75; }
+.ascent-chatbot__product-whatsapp,
+.ascent-chatbot__whatsapp {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--asc-primary, #2563eb);
+  color: var(--asc-button-text, #fff);
+  text-align: center;
+  text-decoration: none;
+}
+.ascent-chatbot__product-whatsapp { font-size: 12px; }
+.ascent-chatbot__product-whatsapp:hover,
+.ascent-chatbot__whatsapp:hover { text-decoration: underline; }
+.ascent-chatbot__whatsapp { margin: 0 12px 4px; }
 .ascent-chatbot__options { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
 .ascent-chatbot__options:empty { display: none; }
 .ascent-chatbot__options button,

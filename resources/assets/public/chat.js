@@ -36,6 +36,8 @@
     const list = document.createElement('div');
     list.className = 'ascent-chatbot__products';
     products.forEach((product) => {
+      const item = document.createElement('div');
+      item.className = 'ascent-chatbot__product-item';
       const card = document.createElement('a');
       card.className = 'ascent-chatbot__product';
       card.href = product.url;
@@ -60,7 +62,19 @@
         details.appendChild(stock);
       }
       card.appendChild(details);
-      list.appendChild(card);
+      item.appendChild(card);
+      if (config.whatsapp && product.url) {
+        const consult = document.createElement('a');
+        consult.className = 'ascent-chatbot__product-whatsapp';
+        const detail = `${config.whatsapp.productInterest} ${product.name}\n${product.url}`;
+        const message = [config.whatsapp.message, detail].filter(Boolean).join('\n\n');
+        consult.href = `https://wa.me/${config.whatsapp.number}?text=${encodeURIComponent(message)}`;
+        consult.target = '_blank';
+        consult.rel = 'noopener noreferrer';
+        consult.textContent = config.whatsapp.productLabel;
+        item.appendChild(consult);
+      }
+      list.appendChild(item);
     });
     messages.appendChild(list);
     scrollToLatest();
