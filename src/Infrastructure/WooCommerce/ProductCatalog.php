@@ -36,7 +36,18 @@ final class ProductCatalog
 
         $dataStore = \WC_Data_Store::load('product');
         $ids = [];
+        $categoryIdsByTerm = $this->matchingCategoryIds($terms);
         foreach ($terms as $term) {
+            if (isset($categoryIdsByTerm[$term])) {
+                foreach (wc_get_products([
+                    'product_category_id' => $categoryIdsByTerm[$term],
+                    'status' => 'publish', 'visibility' => 'search', 'limit' => 40,
+                    'return' => 'ids',
+                ]) as $id) {
+                    $ids[(int) $id] = (int) $id;
+                }
+                continue;
+            }
             foreach ($dataStore->search_products($term, '', false, false, 40) as $id) {
                 $ids[(int) $id] = (int) $id;
             }
@@ -55,9 +66,16 @@ final class ProductCatalog
             }
             $name = ProductSearchQuery::normalize($product->get_name());
             $details = ProductSearchQuery::normalize($product->get_description() . ' ' . $product->get_short_description() . ' ' . $product->get_sku());
+            $assignedCategories = get_the_terms($product->get_id(), 'product_cat');
+            $assignedCategoryIds = is_array($assignedCategories) ? array_map(static fn ($term): int => (int) $term->term_id, $assignedCategories) : [];
             $score = 0;
             foreach ($terms as $term) {
-                if (str_contains($name, $term)) {
+                if (isset($categoryIdsByTerm[$term])) {
+                    if (array_intersect($assignedCategoryIds, $categoryIdsByTerm[$term]) === []) {
+                        continue 2;
+                    }
+                    $score += 4;
+                } elseif (str_contains($name, $term)) {
                     $score += 3;
                 } elseif (str_contains($details, $term)) {
                     $score++;
@@ -69,6 +87,35 @@ final class ProductCatalog
         }
         usort($ranked, static fn (array $a, array $b): int => ($b['score'] <=> $a['score']) ?: ($a['product']->get_id() <=> $b['product']->get_id()));
         return $this->formatProducts(array_map(static fn (array $row): \WC_Product => $row['product'], array_slice($ranked, 0, $limit)));
+    }
+
+    /** @param list<string> $terms
+     *  @return array<string, list<int>>
+     */
+    private function matchingCategoryIds(array $terms): array
+    {
+        $categories = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => true]);
+        if (is_wp_error($categories) || ! is_array($categories)) {
+            return [];
+        }
+        $matches = [];
+        foreach ($terms as $term) {
+            $ids = [];
+            foreach ($categories as $category) {
+                if (! str_contains(ProductSearchQuery::normalize($category->name), $term)) {
+                    continue;
+                }
+                $ids[] = (int) $category->term_id;
+                $children = get_term_children((int) $category->term_id, 'product_cat');
+                if (is_array($children)) {
+                    $ids = array_merge($ids, array_map('intval', $children));
+                }
+            }
+            if ($ids !== []) {
+                $matches[$term] = array_values(array_unique($ids));
+            }
+        }
+        return $matches;
     }
 
     private function formatProducts(array $products): array

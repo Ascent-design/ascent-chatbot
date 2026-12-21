@@ -1,6 +1,6 @@
 # ASCENT Chatbot
 
-Plugin privado de WordPress. La versión 0.6.0 añade búsqueda de productos de WooCommerce a las reglas, respuestas, menús y apariencia existentes. Requiere PHP 8.1 o superior. WooCommerce es opcional.
+Plugin privado de WordPress. La versión 0.6.1 añade búsqueda por categoría de WooCommerce a las reglas, respuestas, menús y apariencia existentes. Requiere PHP 8.1 o superior. WooCommerce es opcional.
 
 ## Instalación local
 
@@ -13,14 +13,14 @@ Plugin privado de WordPress. La versión 0.6.0 añade búsqueda de productos de 
 7. Abre **ASCENT Chatbot → Apariencia** para cambiar título, mensaje, colores, icono, forma y tamaño del botón, y posición. La vista previa se actualiza al editar.
 8. Abre **ASCENT Chatbot → Reglas y respuestas** para crear, editar, activar o borrar reglas. Cada regla admite hasta 20 palabras o frases clave separadas por líneas o comas. Por ejemplo, `hola, buenos días, envío gratis` crea tres palabras o frases clave; también puedes escribir cada una en una línea distinta. Añade una respuesta de texto y una prioridad entre 0 y 1000. La prioridad más alta se evalúa primero; a igual prioridad, gana la regla creada antes. Configura la respuesta de respaldo y usa **Probar una pregunta** para comprobar el resultado sin guardar la pregunta.
 9. Abre **ASCENT Chatbot → Menús interactivos**. Crea un menú con un mensaje, añade botones y elige para cada uno una respuesta, otro menú de destino o ambos. Designa el menú principal y usa **Probar recorrido** para pulsar opciones sin guardar la conversación. Cada instalación admite hasta 20 menús y 12 botones por menú.
-10. Con WooCommerce activo y productos publicados, abre **ASCENT Chatbot → Buscar productos**. Prueba `camiseta azul`, `¿tienes gorras?` o `muéstrame productos`. Los resultados muestran foto, nombre, precio, disponibilidad y enlace. El probador de **Reglas y respuestas** usa la misma búsqueda cuando no coincide una regla activa.
+10. Con WooCommerce activo y productos publicados, abre **ASCENT Chatbot → Buscar productos**. Prueba `camiseta azul`, `ropa`, `ropa negra`, `¿tienes gorras?` o `muéstrame productos`. `ropa` filtra por la categoría correspondiente; `ropa negra` combina categoría y nombre o descripción. Los resultados muestran foto, nombre, precio, disponibilidad y enlace. El probador de **Reglas y respuestas** usa la misma búsqueda cuando no coincide una regla activa.
 11. Desactiva y reactiva el plugin para verificar que se conservan `ascent_chatbot_settings`, `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules` y `ascent_chatbot_menus`.
 
 El icono puede ser Chat, Estrella, Carrito o una imagen elegida de la biblioteca multimedia de WordPress. La opción guarda el ID de la imagen, no una URL externa. La vista previa y la búsqueda son administrativas; aún no hay widget público.
 
-La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.6.0`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules` y `ascent_chatbot_menus`. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos. El ajuste de habilitación y la vista previa aún no muestran un chat público.
+La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.6.1`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules` y `ascent_chatbot_menus`. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos. El ajuste de habilitación y la vista previa aún no muestran un chat público.
 
-Las coincidencias ignoran mayúsculas y tildes y respetan límites de palabras. El motor de respuestas es PHP puro, sin IA ni servicios externos. La prueba administrativa utiliza las reglas guardadas y no almacena preguntas. Las reglas activas tienen prioridad sobre la búsqueda. La búsqueda usa el almacén de productos de WooCommerce y devuelve como máximo cinco productos publicados y visibles en búsquedas. Si WooCommerce no está activo, el plugin continúa funcionando.
+Las coincidencias ignoran mayúsculas y tildes y respetan límites de palabras. El motor de respuestas es PHP puro, sin IA ni servicios externos. La prueba administrativa utiliza las reglas guardadas y no almacena preguntas. Las reglas activas tienen prioridad sobre la búsqueda. La búsqueda usa el almacén de productos y las categorías de WooCommerce y devuelve como máximo cinco productos publicados y visibles en búsquedas. Si WooCommerce no está activo, el plugin continúa funcionando.
 
 ## Dependencias y autoloading
 
@@ -28,7 +28,7 @@ Desde la raíz del proyecto, ejecuta `composer install --no-dev --optimize-autol
 
 ## ZIP instalable
 
-En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.6.0.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
+En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.6.1.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
 
 En WordPress también puedes instalarlo mediante **Plugins → Añadir nuevo → Subir plugin**. No hay migraciones ni eliminación de datos en esta fase.
 

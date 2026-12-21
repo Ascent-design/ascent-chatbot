@@ -45,7 +45,7 @@ final class ProductSearchPage
         echo '<p><label for="ascent_chatbot_product_query">' . esc_html__('Escribe una consulta', 'ascent-chatbot') . '</label></p>';
         echo '<input id="ascent_chatbot_product_query" name="ascent_chatbot_product_query" type="text" class="regular-text" maxlength="300" value="' . esc_attr($message) . '" required> ';
         echo '<button type="submit" class="button button-primary">' . esc_html__('Buscar', 'ascent-chatbot') . '</button></form>';
-        echo '<p class="description">' . esc_html__('Ejemplos: «camiseta azul», «¿tienes gorras?», «muéstrame productos».', 'ascent-chatbot') . '</p>';
+        echo '<p class="description">' . esc_html__('Ejemplos: «camiseta azul», «ropa», «ropa negra», «¿tienes gorras?», «muéstrame productos».', 'ascent-chatbot') . '</p>';
         if ($message !== '') {
             $result = (new ChatResponder())->respond($message, (new RulesStore())->get());
             echo '<h2>' . esc_html__('Resultado', 'ascent-chatbot') . '</h2>';

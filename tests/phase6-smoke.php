@@ -18,6 +18,7 @@ function expectSame(mixed $actual, mixed $expected, string $case): void
 $parser = new ProductSearchQuery();
 expectSame($parser->parse('¿Tienes camisetas azules?')['terms'], ['camiseta', 'azul'], 'Plural product query');
 expectSame($parser->parse('Muéstrame productos'), ['terms' => [], 'catalog_request' => true], 'Catalog listing request');
+expectSame($parser->parse('categoría ropa negra'), ['terms' => ['ropa', 'negra'], 'catalog_request' => true], 'Category request');
 expectSame($parser->parse('Hola')['catalog_request'], false, 'Greeting is not a catalog request');
 
 $responder = new ChatResponder();

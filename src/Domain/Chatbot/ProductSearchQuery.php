@@ -12,7 +12,7 @@ final class ProductSearchQuery
         $message = function_exists('mb_substr') ? mb_substr($message, 0, 300) : substr($message, 0, 300);
         $normalized = self::normalize($message);
         $words = preg_split('/\s+/u', $normalized) ?: [];
-        $intentWords = ['producto', 'productos', 'articulo', 'articulos', 'catalogo', 'busco', 'buscar', 'comprar', 'precio', 'precios', 'venden', 'vendes', 'muestrame', 'mostrar', 'tienes'];
+        $intentWords = ['producto', 'productos', 'articulo', 'articulos', 'catalogo', 'categoria', 'categorias', 'busco', 'buscar', 'comprar', 'precio', 'precios', 'venden', 'vendes', 'muestrame', 'mostrar', 'tienes'];
         $stopWords = array_merge($intentWords, [
             'a', 'al', 'de', 'del', 'el', 'en', 'la', 'las', 'lo', 'los', 'un', 'una', 'unos', 'unas',
             'y', 'o', 'con', 'para', 'por', 'favor', 'me', 'mi', 'que', 'hay', 'quiero', 'necesito',
