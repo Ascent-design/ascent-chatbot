@@ -35,7 +35,7 @@ final class MenusPage
         if ($this->queryText('saved') === '1') {
             echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Cambios guardados.', 'ascent-chatbot') . '</p></div>';
         }
-        echo '<p>' . esc_html__('Crea botones para responder, buscar productos, abrir otro menú o llevar a una página.', 'ascent-chatbot') . '</p>';
+        $this->renderGuide();
         $this->renderMenuList($configuration);
         $this->renderMenuForm($editing);
         if ($selected !== null) {
@@ -43,6 +43,18 @@ final class MenusPage
         }
         $this->renderTester($configuration, $navigator);
         echo '</div>';
+    }
+
+    private function renderGuide(): void
+    {
+        echo '<div class="notice notice-info inline"><h2>' . esc_html__('Cómo organizar los menús', 'ascent-chatbot') . '</h2>';
+        echo '<p>' . esc_html__('Al abrir el chat se muestra solo el menú principal. Los demás se abren desde botones; no aparecen automáticamente.', 'ascent-chatbot') . '</p>';
+        echo '<ol>';
+        echo '<li>' . esc_html__('Crea el primer menú con un nombre y un mensaje. Luego crea los demás menús que necesites.', 'ascent-chatbot') . '</li>';
+        echo '<li>' . esc_html__('Elige cuál será el menú principal en “Menús guardados”.', 'ascent-chatbot') . '</li>';
+        echo '<li>' . esc_html__('En el menú principal, crea un botón como “Más opciones” y selecciona el segundo menú en “Abrir otro menú”.', 'ascent-chatbot') . '</li>';
+        echo '<li>' . esc_html__('Si quieres regresar, crea en el segundo menú un botón “Volver al inicio” que abra el principal. Comprueba el recorrido abajo.', 'ascent-chatbot') . '</li>';
+        echo '</ol></div>';
     }
 
     public function saveMenu(): void
@@ -192,7 +204,8 @@ final class MenusPage
         $this->openForm('ascent_chatbot_save_root_menu', 'ascent_chatbot_save_root_menu');
         echo '<p><label for="root_menu_id">' . esc_html__('Menú principal:', 'ascent-chatbot') . ' </label>';
         $this->menuSelect('root_menu_id', (string) $configuration['root_menu_id'], $configuration['menus'], false);
-        echo ' <button type="submit" class="button">' . esc_html__('Guardar menú principal', 'ascent-chatbot') . '</button></p></form>';
+        echo ' <button type="submit" class="button">' . esc_html__('Guardar menú principal', 'ascent-chatbot') . '</button></p>';
+        echo '<p class="description">' . esc_html__('Este será el primer menú que vea el visitante al abrir el chat. Para mostrar otro, añade un botón que lo abra.', 'ascent-chatbot') . '</p></form>';
     }
 
     private function renderMenuForm(?array $menu): void
@@ -201,10 +214,10 @@ final class MenusPage
         $this->openForm('ascent_chatbot_save_menu', 'ascent_chatbot_save_menu');
         $this->hidden('menu_id', (string) ($menu['id'] ?? ''));
         echo '<table class="form-table" role="presentation"><tbody>';
-        $this->textField('menu_title', __('Nombre del menú', 'ascent-chatbot'), (string) ($menu['title'] ?? ''), 80);
+        $this->textField('menu_title', __('Nombre del menú', 'ascent-chatbot'), (string) ($menu['title'] ?? ''), 80, true, __('Ejemplo: Inicio o Categorías. Te ayuda a identificar el menú en este panel.', 'ascent-chatbot'));
         echo '<tr><th scope="row"><label for="menu_prompt">' . esc_html__('Mensaje del menú', 'ascent-chatbot') . '</label></th><td>';
         echo '<textarea id="menu_prompt" name="menu_prompt" class="large-text" rows="3" maxlength="500" required>' . esc_textarea((string) ($menu['prompt'] ?? '')) . '</textarea>';
-        echo '<p class="description">' . esc_html__('Ejemplo: ¿En qué podemos ayudarte? Elige una opción.', 'ascent-chatbot') . '</p></td></tr></tbody></table>';
+        echo '<p class="description">' . esc_html__('Este texto aparece en el chat cuando se abre el menú. Ejemplo: ¿Qué te gustaría ver? Elige una opción.', 'ascent-chatbot') . '</p></td></tr></tbody></table>';
         submit_button($menu === null ? __('Crear menú', 'ascent-chatbot') : __('Actualizar menú', 'ascent-chatbot'));
         echo '</form>';
         if ($menu !== null) {
@@ -238,21 +251,26 @@ final class MenusPage
         }
         $option = $this->findOption($options, $this->queryText('edit_option'));
         echo '<h3>' . ($option === null ? esc_html__('Nuevo botón', 'ascent-chatbot') : esc_html__('Editar botón', 'ascent-chatbot')) . '</h3>';
+        echo '<div class="notice notice-info inline"><p><strong>' . esc_html__('Pasos para configurar un botón', 'ascent-chatbot') . '</strong></p><ol>';
+        echo '<li>' . esc_html__('Escribe lo que verá el visitante en “Texto del botón”.', 'ascent-chatbot') . '</li>';
+        echo '<li>' . esc_html__('Elige qué hará: escribe una Respuesta, indica qué productos buscar, selecciona otro menú o añade una página.', 'ascent-chatbot') . '</li>';
+        echo '<li>' . esc_html__('Puedes combinar Respuesta con búsqueda de productos o con otro menú. Si añades una página, deja vacías las otras acciones.', 'ascent-chatbot') . '</li>';
+        echo '<li>' . esc_html__('Guarda el botón y pruébalo en “Probar recorrido” o en la página pública.', 'ascent-chatbot') . '</li>';
+        echo '</ol><p>' . esc_html__('Ejemplos: “Ver ropa” + Buscar productos: ropa; “Más opciones” + Abrir otro menú: Categorías; “Contacto” + Abrir página: /contacto/.', 'ascent-chatbot') . '</p></div>';
         $this->openForm('ascent_chatbot_save_menu_option', 'ascent_chatbot_save_menu_option');
         $this->hidden('menu_id', $menuId);
         $this->hidden('option_id', (string) ($option['id'] ?? ''));
         echo '<table class="form-table" role="presentation"><tbody>';
-        $this->textField('option_label', __('Texto del botón', 'ascent-chatbot'), (string) ($option['label'] ?? ''), 60);
+        $this->textField('option_label', __('Texto del botón', 'ascent-chatbot'), (string) ($option['label'] ?? ''), 60, true, __('Ejemplos: Ver ropa, Más opciones o Contacto. Este texto aparece en el chat.', 'ascent-chatbot'));
         echo '<tr><th scope="row"><label for="option_response">' . esc_html__('Respuesta', 'ascent-chatbot') . '</label></th><td>';
         echo '<textarea id="option_response" name="option_response" class="large-text" rows="3" maxlength="1000">' . esc_textarea((string) ($option['response'] ?? '')) . '</textarea>';
-        echo '<p class="description">' . esc_html__('Opcional si el botón abre otro menú, busca productos o lleva a una página.', 'ascent-chatbot') . '</p></td></tr>';
-        $this->textField('product_query', __('Buscar productos', 'ascent-chatbot'), (string) ($option['product_query'] ?? ''), 120, false);
-        echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__('Ejemplo: ropa. Al pulsar el botón se mostrarán productos de esa categoría.', 'ascent-chatbot') . '</p></td></tr>';
+        echo '<p class="description">' . esc_html__('Mensaje que enviará el chat al pulsar. Puede acompañar a una búsqueda o abrir otro menú. Si el botón lleva a una página, déjalo vacío.', 'ascent-chatbot') . '</p></td></tr>';
+        $this->textField('product_query', __('Buscar productos', 'ascent-chatbot'), (string) ($option['product_query'] ?? ''), 120, false, __('Escribe el nombre o categoría que se buscará en WooCommerce. Ejemplo: ropa. Déjalo vacío si no buscas productos.', 'ascent-chatbot'));
         echo '<tr><th scope="row"><label for="next_menu_id">' . esc_html__('Abrir otro menú', 'ascent-chatbot') . '</label></th><td>';
         $this->menuSelect('next_menu_id', (string) ($option['next_menu_id'] ?? ''), $menus, true);
-        echo '<p class="description">' . esc_html__('Si eliges un menú, primero se muestra la respuesta y después sus botones.', 'ascent-chatbot') . '</p></td></tr>';
-        $this->textField('destination_url', __('Abrir página o enlace', 'ascent-chatbot'), (string) ($option['destination_url'] ?? ''), 500, false);
-        echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__('Ejemplo: /contacto/ (funciona en el dominio donde instales el plugin) o https://ejemplo.com/contacto/. Si usas este campo, deja vacías las otras acciones.', 'ascent-chatbot') . '</p></td></tr></tbody></table>';
+        echo '<p class="description">' . esc_html__('Al pulsar se mostrarán los botones del menú elegido. Para regresar, crea allí otro botón que abra el menú principal. Deja “Ninguno” si este botón no debe abrir otro menú.', 'ascent-chatbot') . '</p></td></tr>';
+        $this->textField('destination_url', __('Abrir página o enlace', 'ascent-chatbot'), (string) ($option['destination_url'] ?? ''), 500, false, __('Ejemplo: /contacto/ usa el dominio de este WordPress; también puedes pegar una URL https://. El enlace se abre en la misma pestaña. Deja vacías Respuesta, Buscar productos y Abrir otro menú.', 'ascent-chatbot'));
+        echo '</tbody></table>';
         submit_button($option === null ? __('Crear botón', 'ascent-chatbot') : __('Actualizar botón', 'ascent-chatbot'));
         echo '</form>';
         if ($option !== null) {
@@ -263,7 +281,7 @@ final class MenusPage
     private function renderTester(array $configuration, MenuNavigator $navigator): void
     {
         echo '<hr><h2>' . esc_html__('Probar recorrido', 'ascent-chatbot') . '</h2>';
-        echo '<p>' . esc_html__('Esta prueba no guarda la conversación.', 'ascent-chatbot') . '</p>';
+        echo '<p>' . esc_html__('Pulsa los botones para comprobar el recorrido desde el menú principal. Esta prueba no guarda la conversación; los enlaces muestran su destino sin sacarte del panel.', 'ascent-chatbot') . '</p>';
         $menu = $navigator->initial($configuration);
         if ($menu === null) {
             echo '<p>' . esc_html__('Crea un menú para empezar.', 'ascent-chatbot') . '</p>';
@@ -355,10 +373,14 @@ final class MenusPage
         echo '</select>';
     }
 
-    private function textField(string $name, string $label, string $value, int $maxLength, bool $required = true): void
+    private function textField(string $name, string $label, string $value, int $maxLength, bool $required = true, string $description = ''): void
     {
         echo '<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>';
-        echo '<input id="' . esc_attr($name) . '" name="' . esc_attr($name) . '" type="text" class="regular-text" maxlength="' . esc_attr((string) $maxLength) . '" value="' . esc_attr($value) . '"' . ($required ? ' required' : '') . '></td></tr>';
+        echo '<input id="' . esc_attr($name) . '" name="' . esc_attr($name) . '" type="text" class="regular-text" maxlength="' . esc_attr((string) $maxLength) . '" value="' . esc_attr($value) . '"' . ($required ? ' required' : '') . ($description !== '' ? ' aria-describedby="' . esc_attr($name . '_help') . '"' : '') . '>';
+        if ($description !== '') {
+            echo '<p id="' . esc_attr($name . '_help') . '" class="description">' . esc_html($description) . '</p>';
+        }
+        echo '</td></tr>';
     }
 
     private function openForm(string $action, string $nonceAction, bool $inline = false, ?string $url = null): void
