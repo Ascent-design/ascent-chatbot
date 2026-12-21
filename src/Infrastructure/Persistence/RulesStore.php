@@ -58,7 +58,7 @@ final class RulesStore
     private static function defaults(): array
     {
         return [
-            'fallback_response' => 'No encontré una respuesta para eso. Escríbenos y te ayudaremos.',
+            'fallback_response' => 'No estoy seguro de haberte entendido. ¿Puedes contármelo de otra forma?',
             'rules' => [],
         ];
     }

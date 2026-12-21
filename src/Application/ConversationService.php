@@ -44,10 +44,10 @@ final class ConversationService
                 $products = $catalog->search($selection['product_query']);
                 $categoryId = $catalog->detectCategoryId($selection['product_query']);
                 $response .= ($response !== '' ? "\n" : '') . ($products !== []
-                    ? 'Encontré estos productos:'
-                    : 'No encontré productos para esa búsqueda.');
+                    ? 'Mira estas opciones:'
+                    : 'No encontré productos con esa búsqueda. ¿Probamos con otro nombre o categoría?');
             } else {
-                $response .= ($response !== '' ? "\n" : '') . 'La búsqueda de productos estará disponible cuando actives WooCommerce.';
+                $response .= ($response !== '' ? "\n" : '') . 'Ahora mismo no puedo mostrarte productos. ¿Quieres preguntarme otra cosa?';
             }
         }
         return [

@@ -45,6 +45,7 @@ $service = new ConversationService();
 $initial = $service->initialMenu();
 expectSame($initial['options'], [['id' => 'clothes', 'label' => 'Ver ropa']], 'Public menu only exposes button labels');
 expectSame($service->message('hola', 5)['response'], '¡Hola!', 'Rule response');
+expectSame($service->message('buenos días')['source'], 'greeting', 'Natural greeting without a matching rule');
 expectSame($service->choose('home', 'clothes')['source'], 'menu', 'Menu choice');
 expectSame($service->choose('home', 'clothes')['products'], [], 'Missing WooCommerce does not fail');
 expectSame($service->choose('home', 'clothes')['category_id'], 0, 'Missing WooCommerce clears category');

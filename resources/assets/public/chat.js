@@ -88,11 +88,35 @@
     busy = value;
     input.disabled = value;
     send.disabled = value;
+    reset.disabled = value;
     options.querySelectorAll('button').forEach((button) => { button.disabled = value; });
+  }
+
+  function showTyping() {
+    const indicator = document.createElement('div');
+    indicator.className = 'ascent-chatbot__message ascent-chatbot__message--typing';
+    indicator.setAttribute('role', 'status');
+    const label = document.createElement('span');
+    label.className = 'ascent-chatbot__sr-only';
+    label.textContent = config.labels.typing;
+    indicator.appendChild(label);
+    const dots = document.createElement('span');
+    dots.className = 'ascent-chatbot__typing-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < 3; index += 1) {
+      dots.appendChild(document.createElement('span'));
+    }
+    indicator.appendChild(dots);
+    messages.appendChild(indicator);
+    scrollToLatest();
+    return indicator;
   }
 
   async function request(payload) {
     setBusy(true);
+    const indicator = showTyping();
+    const started = performance.now();
+    let result = null;
     try {
       const response = await fetch(config.endpoint, {
         method: 'POST',
@@ -101,17 +125,24 @@
         body: JSON.stringify(payload),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const result = await response.json();
+      result = await response.json();
+      const remaining = 550 - (performance.now() - started);
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+    } catch (_) {
+      result = null;
+    } finally {
+      indicator.remove();
+      setBusy(false);
+    }
+    if (result) {
       categoryId = Number.isInteger(result.category_id) && result.category_id > 0 ? result.category_id : 0;
       bubble(result.response);
       showProducts(result.products);
       showMenu(result.menu);
-    } catch (_) {
+    } else {
       bubble(config.labels.error);
-    } finally {
-      setBusy(false);
-      input.focus();
     }
+    if (!panel.hidden) input.focus();
   }
 
   function openPanel() {

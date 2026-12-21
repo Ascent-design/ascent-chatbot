@@ -273,7 +273,7 @@ final class MenusPage
                 $catalog = new ProductCatalog();
                 $products = $catalog->search($result['product_query']);
                 $response .= ($response !== '' ? "\n" : '') . ($catalog->isAvailable()
-                    ? ($products !== [] ? __('Encontré estos productos:', 'ascent-chatbot') : __('No encontré productos para esa búsqueda.', 'ascent-chatbot'))
+                    ? ($products !== [] ? __('Mira estas opciones:', 'ascent-chatbot') : __('No encontré productos con esa búsqueda. ¿Probamos con otro nombre o categoría?', 'ascent-chatbot'))
                     : __('WooCommerce no está activo.', 'ascent-chatbot'));
             }
             $menu = $result['next_menu'];

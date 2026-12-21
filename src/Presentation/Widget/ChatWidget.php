@@ -33,7 +33,8 @@ final class ChatWidget
             'initialMenu' => (new ConversationService())->initialMenu(),
             'labels' => [
                 'send' => __('Enviar', 'ascent-chatbot'),
-                'error' => __('No pudimos responder ahora. Inténtalo de nuevo.', 'ascent-chatbot'),
+                'typing' => __('Escribiendo…', 'ascent-chatbot'),
+                'error' => __('Uy, algo salió mal. ¿Lo intentamos otra vez?', 'ascent-chatbot'),
                 'priceMissing' => __('Precio no disponible', 'ascent-chatbot'),
                 'outOfStock' => __('Agotado', 'ascent-chatbot'),
             ],

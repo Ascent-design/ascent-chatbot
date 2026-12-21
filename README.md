@@ -1,6 +1,6 @@
 # ASCENT Chatbot
 
-Plugin privado de WordPress. La versión 0.7.0 añade el chat público para conversar, navegar por menús y consultar productos de WooCommerce. Requiere PHP 8.1 o superior. WooCommerce es opcional.
+Plugin privado de WordPress. La versión 0.7.1 incluye el chat público con indicador de escritura y respuestas automáticas más naturales para saludos y búsqueda de productos. Requiere PHP 8.1 o superior. WooCommerce es opcional.
 
 ## Instalación local
 
@@ -19,9 +19,11 @@ Plugin privado de WordPress. La versión 0.7.0 añade el chat público para conv
 
 El icono puede ser Chat, Estrella, Carrito o una imagen elegida de la biblioteca multimedia de WordPress. La opción guarda el ID de la imagen, no una URL externa. El chat público usa el título, mensaje, colores, icono, forma, tamaño y posición guardados en **Apariencia**.
 
-La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.7.0`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules` y `ascent_chatbot_menus`. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos.
+La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.7.1`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules` y `ascent_chatbot_menus`. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos.
 
 Las coincidencias ignoran mayúsculas y tildes y respetan límites de palabras. El motor de respuestas es PHP puro, sin IA ni servicios externos. Las reglas activas tienen prioridad sobre la búsqueda. La búsqueda usa el almacén de productos y las categorías de WooCommerce y devuelve como máximo cinco productos publicados y visibles en búsquedas. Si WooCommerce no está activo, el plugin continúa funcionando. El chat usa el endpoint público `POST /wp-json/ascent-chatbot/v1/message` únicamente cuando está habilitado; no guarda el historial de mensajes.
+
+Mientras espera una respuesta, el chat muestra tres puntos animados y anuncia «Escribiendo…» a lectores de pantalla. La animación se desactiva si el visitante prefiere movimiento reducido. Los textos personalizados ya guardados se conservan.
 
 ## Dependencias y autoloading
 
@@ -29,7 +31,7 @@ Desde la raíz del proyecto, ejecuta `composer install --no-dev --optimize-autol
 
 ## ZIP instalable
 
-En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.7.0.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
+En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.7.1.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
 
 En WordPress también puedes instalarlo mediante **Plugins → Añadir nuevo → Subir plugin**. No hay migraciones ni eliminación de datos en esta fase.
 

@@ -37,7 +37,7 @@ final class AppearanceStore
             'message_background_color' => '#ffffff',
             'message_text_color' => '#1d2327',
             'button_text_color' => '#ffffff',
-            'welcome_message' => 'Hola, ¿en qué podemos ayudarte?',
+            'welcome_message' => '¡Hola! ¿Qué te gustaría encontrar hoy?',
             'position' => 'right',
             'button_shape' => 'circle',
             'button_size' => 'medium',

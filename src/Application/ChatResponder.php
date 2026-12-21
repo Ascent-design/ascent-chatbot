@@ -18,12 +18,20 @@ final class ChatResponder
             return $ruleResult + ['products' => [], 'source' => 'rule', 'category_id' => $categoryId];
         }
 
+        $normalizedMessage = ProductSearchQuery::normalize($message);
+        if (in_array($normalizedMessage, ['hola', 'holi', 'hey', 'buenos dias', 'buenas tardes', 'buenas noches'], true)) {
+            return [
+                'response' => '¡Hola! Cuéntame qué estás buscando y te ayudo a encontrarlo.',
+                'matched_rule' => null, 'products' => [], 'source' => 'greeting', 'category_id' => $categoryId,
+            ];
+        }
+
         $query = (new ProductSearchQuery())->parse($message);
         $catalog = new ProductCatalog();
         if (! $catalog->isAvailable()) {
             if ($query['catalog_request']) {
                 return [
-                    'response' => 'La búsqueda de productos estará disponible cuando actives WooCommerce.',
+                    'response' => 'Ahora mismo no puedo mostrarte productos. ¿Quieres preguntarme otra cosa?',
                     'matched_rule' => null, 'products' => [], 'source' => 'woocommerce_unavailable', 'category_id' => 0,
                 ];
             }
@@ -40,13 +48,13 @@ final class ChatResponder
         }
         if ($products !== []) {
             return [
-                'response' => 'Encontré estos productos:',
+                'response' => '¡Claro! Mira estas opciones:',
                 'matched_rule' => null, 'products' => $products, 'source' => 'products', 'category_id' => $effectiveCategoryId,
             ];
         }
         if ($query['catalog_request']) {
             return [
-                'response' => 'No encontré productos para esa búsqueda.',
+                'response' => 'No encontré productos con esa búsqueda. ¿Probamos con otro nombre o categoría?',
                 'matched_rule' => null, 'products' => [], 'source' => 'products_empty', 'category_id' => $effectiveCategoryId,
             ];
         }
