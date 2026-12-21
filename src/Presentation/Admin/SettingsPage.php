@@ -41,7 +41,7 @@ final class SettingsPage
         echo '<tr><th scope="row">' . esc_html__('Estado general', 'ascent-chatbot') . '</th><td><label>';
         echo '<input type="checkbox" name="chatbot_enabled" value="1" ' . checked(! empty($settings['chatbot_enabled']), true, false) . '> ';
         echo esc_html__('Chatbot habilitado', 'ascent-chatbot') . '</label>';
-        echo '<p class="description">' . esc_html__('El chat público se agregará en una fase posterior.', 'ascent-chatbot') . '</p>';
+        echo '<p class="description">' . esc_html__('Cuando está habilitado, el chat se muestra en las páginas públicas del sitio.', 'ascent-chatbot') . '</p>';
         echo '</td></tr></tbody></table>';
         submit_button(__('Guardar cambios', 'ascent-chatbot'));
         echo '</form></div>';

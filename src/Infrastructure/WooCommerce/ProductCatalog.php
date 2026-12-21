@@ -15,8 +15,8 @@ final class ProductCatalog
             && function_exists('wc_get_products');
     }
 
-    /** @return list<array{id: int, name: string, price_html: string, url: string, image_url: string, in_stock: bool}> */
-    public function search(string $message, int $limit = 5): array
+    /** @return list<array{id: int, name: string, price_html: string, price_text: string, url: string, image_url: string, in_stock: bool}> */
+    public function search(string $message, int $limit = 5, int $categoryId = 0): array
     {
         if (! $this->isAvailable()) {
             return [];
@@ -28,10 +28,14 @@ final class ProductCatalog
             return [];
         }
         if ($terms === []) {
-            return $this->formatProducts(wc_get_products([
+            $args = [
                 'status' => 'publish', 'visibility' => 'search', 'limit' => $limit,
                 'orderby' => 'date', 'order' => 'DESC',
-            ]));
+            ];
+            if ($categoryId > 0) {
+                $args['product_category_id'] = [$categoryId];
+            }
+            return $this->formatProducts(wc_get_products($args));
         }
 
         $dataStore = \WC_Data_Store::load('product');
@@ -55,10 +59,14 @@ final class ProductCatalog
         if ($ids === []) {
             return [];
         }
-        $candidates = wc_get_products([
+        $args = [
             'include' => array_values($ids), 'status' => 'publish', 'visibility' => 'search',
             'limit' => min(200, count($ids)),
-        ]);
+        ];
+        if ($categoryId > 0) {
+            $args['product_category_id'] = [$categoryId];
+        }
+        $candidates = wc_get_products($args);
         $ranked = [];
         foreach ($candidates as $product) {
             if (! $product instanceof \WC_Product) {
@@ -130,11 +138,27 @@ final class ProductCatalog
                 'id' => $product->get_id(),
                 'name' => $product->get_name(),
                 'price_html' => $product->get_price_html(),
+                'price_text' => html_entity_decode(wp_strip_all_tags($product->get_price_html()), ENT_QUOTES | ENT_HTML5, get_bloginfo('charset') ?: 'UTF-8'),
                 'url' => $product->get_permalink(),
                 'image_url' => $imageId ? (string) wp_get_attachment_image_url($imageId, 'woocommerce_thumbnail') : '',
                 'in_stock' => $product->is_in_stock(),
             ];
         }
         return $formatted;
+    }
+
+    public function detectCategoryId(string $message): int
+    {
+        if (! $this->isAvailable()) {
+            return 0;
+        }
+        $terms = (new ProductSearchQuery())->parse($message)['terms'];
+        $matches = $this->matchingCategoryIds($terms);
+        foreach ($terms as $term) {
+            if (isset($matches[$term][0])) {
+                return $matches[$term][0];
+            }
+        }
+        return 0;
     }
 }

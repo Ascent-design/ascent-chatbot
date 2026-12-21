@@ -69,7 +69,7 @@ final class AppearancePage
             echo esc_html__('Apariencia guardada.', 'ascent-chatbot');
             echo '</p></div>';
         }
-        echo '<p>' . esc_html__('Personaliza la vista previa. El widget público se agregará más adelante.', 'ascent-chatbot') . '</p>';
+        echo '<p>' . esc_html__('Personaliza el chat público y comprueba la vista previa.', 'ascent-chatbot') . '</p>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="ascent_chatbot_save_appearance">';
         wp_nonce_field('ascent_chatbot_save_appearance');

@@ -11,12 +11,16 @@ use Ascent\Chatbot\Presentation\Admin\SetupWizardPage;
 use Ascent\Chatbot\Presentation\Admin\RulesPage;
 use Ascent\Chatbot\Presentation\Admin\MenusPage;
 use Ascent\Chatbot\Presentation\Admin\ProductSearchPage;
+use Ascent\Chatbot\Presentation\Rest\MessageController;
+use Ascent\Chatbot\Presentation\Widget\ChatWidget;
 
 final class Plugin
 {
     public function run(): void
     {
         Activator::ensureOptions();
+        $messageController = new MessageController();
+        add_action('rest_api_init', [$messageController, 'register']);
         if (is_admin()) {
             $settingsPage = new SettingsPage();
             $appearancePage = new AppearancePage();
@@ -47,6 +51,10 @@ final class Plugin
             add_action('admin_post_ascent_chatbot_save_root_menu', [$menusPage, 'saveRoot']);
             add_action('admin_post_ascent_chatbot_save_menu_option', [$menusPage, 'saveOption']);
             add_action('admin_post_ascent_chatbot_delete_menu_option', [$menusPage, 'deleteOption']);
+        } else {
+            $widget = new ChatWidget();
+            add_action('wp_enqueue_scripts', [$widget, 'enqueueAssets']);
+            add_action('wp_footer', [$widget, 'render']);
         }
     }
 

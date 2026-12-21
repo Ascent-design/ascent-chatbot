@@ -108,7 +108,7 @@ final class SetupWizardPage
     private function renderAppearanceStep(array $appearance): void
     {
         echo '<h2>' . esc_html__('Apariencia', 'ascent-chatbot') . '</h2>';
-        echo '<p>' . esc_html__('Elige una apariencia y comprueba la vista previa. El chat público se añadirá después.', 'ascent-chatbot') . '</p>';
+        echo '<p>' . esc_html__('Elige una apariencia y comprueba la vista previa del chat público.', 'ascent-chatbot') . '</p>';
         $this->openForm('ascent_chatbot_setup_appearance');
         (new AppearancePage())->renderFields($appearance);
         submit_button(__('Guardar y continuar', 'ascent-chatbot'));
@@ -152,7 +152,7 @@ final class SetupWizardPage
         $this->summaryRow(__('Tamaño del botón', 'ascent-chatbot'), $sizes[$appearance['button_size']] ?? $sizes['medium']);
         $this->summaryRow(__('Posición del chat', 'ascent-chatbot'), $appearance['position'] === 'left' ? __('Izquierda', 'ascent-chatbot') : __('Derecha', 'ascent-chatbot'));
         echo '</dl>';
-        echo '<p>' . esc_html__('Finalizar marca el setup como completado. No publica todavía un widget.', 'ascent-chatbot') . '</p>';
+        echo '<p>' . esc_html__('Finalizar marca el setup como completado. Para mostrar el chat, habilítalo en Configuración.', 'ascent-chatbot') . '</p>';
         $this->openForm('ascent_chatbot_setup_complete');
         submit_button(__('Finalizar configuración inicial', 'ascent-chatbot'));
         echo '</form>';
