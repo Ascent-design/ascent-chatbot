@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ascent\Chatbot\Presentation\Admin;
 
+use Ascent\Chatbot\Application\MenuDestination;
 use Ascent\Chatbot\Infrastructure\WooCommerce\ProductCatalog;
 use Ascent\Chatbot\Domain\Chatbot\MenuNavigator;
 use Ascent\Chatbot\Infrastructure\Persistence\MenuStore;
@@ -34,7 +35,7 @@ final class MenusPage
         if ($this->queryText('saved') === '1') {
             echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Cambios guardados.', 'ascent-chatbot') . '</p></div>';
         }
-        echo '<p>' . esc_html__('Crea menús con botones. Cada botón muestra una respuesta, abre otro menú o hace ambas cosas.', 'ascent-chatbot') . '</p>';
+        echo '<p>' . esc_html__('Crea botones para responder, buscar productos, abrir otro menú o llevar a una página.', 'ascent-chatbot') . '</p>';
         $this->renderMenuList($configuration);
         $this->renderMenuForm($editing);
         if ($selected !== null) {
@@ -122,8 +123,17 @@ final class MenusPage
         $response = sanitize_textarea_field($this->postedText('option_response'));
         $nextId = sanitize_text_field($this->postedText('next_menu_id'));
         $productQuery = sanitize_text_field($this->postedText('product_query'));
-        if ($label === '' || $this->length($label) > 60 || $this->length($response) > 1000 || $this->length($productQuery) > 120 || ($response === '' && $nextId === '' && $productQuery === '')) {
-            wp_die(esc_html__('Escribe el texto del botón y una respuesta, un menú de destino o una búsqueda de productos.', 'ascent-chatbot'));
+        $postedDestination = $this->postedText('destination_url');
+        $destination = (new MenuDestination())->normalize($postedDestination);
+        if ($postedDestination !== '' && $destination === '') {
+            wp_die(esc_html__('Escribe una ruta como /contacto/ o una URL http/https válida.', 'ascent-chatbot'));
+        }
+        if ($label === '' || $this->length($label) > 60 || $this->length($response) > 1000 || $this->length($productQuery) > 120
+            || ($response === '' && $nextId === '' && $productQuery === '' && $destination === '')) {
+            wp_die(esc_html__('Escribe el texto del botón y elige una acción.', 'ascent-chatbot'));
+        }
+        if ($destination !== '' && ($response !== '' || $nextId !== '' || $productQuery !== '')) {
+            wp_die(esc_html__('Un botón que lleva a una página no puede combinarse con otras acciones.', 'ascent-chatbot'));
         }
         if ($nextId !== '' && $store->findMenu($nextId) === null) {
             wp_die(esc_html__('El menú de destino ya no existe.', 'ascent-chatbot'));
@@ -134,6 +144,7 @@ final class MenusPage
             'response' => $response,
             'next_menu_id' => $nextId,
             'product_query' => $productQuery,
+            'destination_url' => $destination,
         ]);
         $this->redirect($menuId);
     }
@@ -209,14 +220,14 @@ final class MenusPage
         if ($options === []) {
             echo '<p>' . esc_html__('Este menú todavía no tiene botones.', 'ascent-chatbot') . '</p>';
         } else {
-            echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Botón', 'ascent-chatbot') . '</th><th>' . esc_html__('Respuesta', 'ascent-chatbot') . '</th><th>' . esc_html__('Busca productos', 'ascent-chatbot') . '</th><th>' . esc_html__('Abre', 'ascent-chatbot') . '</th><th>' . esc_html__('Acciones', 'ascent-chatbot') . '</th></tr></thead><tbody>';
+            echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Botón', 'ascent-chatbot') . '</th><th>' . esc_html__('Respuesta', 'ascent-chatbot') . '</th><th>' . esc_html__('Busca productos', 'ascent-chatbot') . '</th><th>' . esc_html__('Abre', 'ascent-chatbot') . '</th><th>' . esc_html__('Página', 'ascent-chatbot') . '</th><th>' . esc_html__('Acciones', 'ascent-chatbot') . '</th></tr></thead><tbody>';
             foreach ($options as $option) {
                 if (! is_array($option)) {
                     continue;
                 }
                 $optionId = (string) ($option['id'] ?? '');
                 $next = $this->findMenu($menus, (string) ($option['next_menu_id'] ?? ''));
-                echo '<tr><td>' . esc_html((string) ($option['label'] ?? '')) . '</td><td>' . esc_html((string) ($option['response'] ?? '')) . '</td><td>' . esc_html((string) ($option['product_query'] ?? '')) . '</td><td>' . esc_html($next['title'] ?? '—') . '</td><td>';
+                echo '<tr><td>' . esc_html((string) ($option['label'] ?? '')) . '</td><td>' . esc_html((string) ($option['response'] ?? '')) . '</td><td>' . esc_html((string) ($option['product_query'] ?? '')) . '</td><td>' . esc_html($next['title'] ?? '—') . '</td><td>' . esc_html((string) ($option['destination_url'] ?? '')) . '</td><td>';
                 echo '<a href="' . esc_url($this->pageUrl(['menu' => $menuId, 'edit_option' => $optionId])) . '">' . esc_html__('Editar', 'ascent-chatbot') . '</a> ';
                 $this->openForm('ascent_chatbot_delete_menu_option', 'ascent_chatbot_delete_menu_option_' . $menuId . '_' . $optionId, true);
                 $this->hidden('menu_id', $menuId);
@@ -234,12 +245,14 @@ final class MenusPage
         $this->textField('option_label', __('Texto del botón', 'ascent-chatbot'), (string) ($option['label'] ?? ''), 60);
         echo '<tr><th scope="row"><label for="option_response">' . esc_html__('Respuesta', 'ascent-chatbot') . '</label></th><td>';
         echo '<textarea id="option_response" name="option_response" class="large-text" rows="3" maxlength="1000">' . esc_textarea((string) ($option['response'] ?? '')) . '</textarea>';
-        echo '<p class="description">' . esc_html__('Opcional si el botón abre otro menú o busca productos.', 'ascent-chatbot') . '</p></td></tr>';
+        echo '<p class="description">' . esc_html__('Opcional si el botón abre otro menú, busca productos o lleva a una página.', 'ascent-chatbot') . '</p></td></tr>';
         $this->textField('product_query', __('Buscar productos', 'ascent-chatbot'), (string) ($option['product_query'] ?? ''), 120, false);
         echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__('Ejemplo: ropa. Al pulsar el botón se mostrarán productos de esa categoría.', 'ascent-chatbot') . '</p></td></tr>';
         echo '<tr><th scope="row"><label for="next_menu_id">' . esc_html__('Abrir otro menú', 'ascent-chatbot') . '</label></th><td>';
         $this->menuSelect('next_menu_id', (string) ($option['next_menu_id'] ?? ''), $menus, true);
-        echo '<p class="description">' . esc_html__('Si eliges un destino, primero se muestra la respuesta y después sus botones.', 'ascent-chatbot') . '</p></td></tr></tbody></table>';
+        echo '<p class="description">' . esc_html__('Si eliges un menú, primero se muestra la respuesta y después sus botones.', 'ascent-chatbot') . '</p></td></tr>';
+        $this->textField('destination_url', __('Abrir página o enlace', 'ascent-chatbot'), (string) ($option['destination_url'] ?? ''), 500, false);
+        echo '<tr><th scope="row"></th><td><p class="description">' . esc_html__('Ejemplo: /contacto/ (funciona en el dominio donde instales el plugin) o https://ejemplo.com/contacto/. Si usas este campo, deja vacías las otras acciones.', 'ascent-chatbot') . '</p></td></tr></tbody></table>';
         submit_button($option === null ? __('Crear botón', 'ascent-chatbot') : __('Actualizar botón', 'ascent-chatbot'));
         echo '</form>';
         if ($option !== null) {
@@ -258,6 +271,7 @@ final class MenusPage
         }
         $response = '';
         $products = [];
+        $destinationUrl = '';
         if (isset($_POST['ascent_chatbot_test_option'])) {
             check_admin_referer('ascent_chatbot_test_menu');
             $result = $navigator->choose(
@@ -269,6 +283,7 @@ final class MenusPage
                 wp_die(esc_html__('Esa opción ya no existe.', 'ascent-chatbot'));
             }
             $response = $result['response'];
+            $destinationUrl = (new MenuDestination())->resolve($result['destination_url']);
             if ($result['product_query'] !== '') {
                 $catalog = new ProductCatalog();
                 $products = $catalog->search($result['product_query']);
@@ -282,6 +297,9 @@ final class MenusPage
             echo '<div class="notice notice-info inline"><p>' . nl2br(esc_html($response)) . '</p></div>';
         }
         ProductResults::render($products);
+        if ($destinationUrl !== '') {
+            echo '<p>' . esc_html__('Este botón lleva a:', 'ascent-chatbot') . ' <a href="' . esc_url($destinationUrl) . '" target="_blank" rel="noopener noreferrer">' . esc_html($destinationUrl) . '</a></p>';
+        }
         if ($menu !== null) {
             echo '<h3>' . esc_html((string) $menu['title']) . '</h3><p>' . nl2br(esc_html((string) $menu['prompt'])) . '</p>';
             $options = is_array($menu['options'] ?? null) ? $menu['options'] : [];

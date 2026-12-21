@@ -138,14 +138,19 @@
 .ascent-chatbot__product small { color: inherit; opacity: .75; }
 .ascent-chatbot__options { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
 .ascent-chatbot__options:empty { display: none; }
-.ascent-chatbot__options button {
+.ascent-chatbot__options button,
+.ascent-chatbot__options a {
+  display: inline-flex;
+  align-items: center;
   padding: 7px 10px;
   border: 1px solid var(--asc-primary, #2563eb);
   border-radius: 999px;
   background: transparent;
   color: var(--asc-message-text, #1d2327);
+  text-decoration: none;
 }
-.ascent-chatbot__options button:hover { background: var(--asc-message-bg, #fff); }
+.ascent-chatbot__options button:hover,
+.ascent-chatbot__options a:hover { background: var(--asc-message-bg, #fff); }
 .ascent-chatbot__form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(0, 0, 0, .1); }
 .ascent-chatbot__form input {
   flex: 1;

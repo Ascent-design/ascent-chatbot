@@ -13,7 +13,7 @@ final class MenuNavigator
         return $this->findMenu($menus, $rootId) ?? $this->firstMenu($menus);
     }
 
-    /** @return array{response: string, next_menu: ?array, product_query: string}|null */
+    /** @return array{response: string, next_menu: ?array, product_query: string, destination_url: string}|null */
     public function choose(array $configuration, string $menuId, string $optionId): ?array
     {
         $menus = is_array($configuration['menus'] ?? null) ? $configuration['menus'] : [];
@@ -28,6 +28,7 @@ final class MenuNavigator
                     'response' => (string) ($option['response'] ?? ''),
                     'next_menu' => $nextId !== '' ? $this->findMenu($menus, $nextId) : null,
                     'product_query' => (string) ($option['product_query'] ?? ''),
+                    'destination_url' => (string) ($option['destination_url'] ?? ''),
                 ];
             }
         }

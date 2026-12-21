@@ -70,6 +70,7 @@ final class ConversationService
                 $options[] = [
                     'id' => (string) $option['id'],
                     'label' => (string) $option['label'],
+                    'url' => (new MenuDestination())->resolve((string) ($option['destination_url'] ?? '')),
                 ];
             }
         }

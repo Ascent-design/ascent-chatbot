@@ -71,6 +71,13 @@
     if (!menu) return;
     if (menu.prompt) bubble(menu.prompt);
     (menu.options || []).forEach((option) => {
+      if (option.url) {
+        const link = document.createElement('a');
+        link.href = option.url;
+        link.textContent = option.label;
+        options.appendChild(link);
+        return;
+      }
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = option.label;
