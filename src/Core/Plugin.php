@@ -10,6 +10,7 @@ use Ascent\Chatbot\Presentation\Admin\AppearancePage;
 use Ascent\Chatbot\Presentation\Admin\SetupWizardPage;
 use Ascent\Chatbot\Presentation\Admin\RulesPage;
 use Ascent\Chatbot\Presentation\Admin\MenusPage;
+use Ascent\Chatbot\Presentation\Admin\ProductSearchPage;
 
 final class Plugin
 {
@@ -22,13 +23,15 @@ final class Plugin
             $setupPage = new SetupWizardPage();
             $rulesPage = new RulesPage();
             $menusPage = new MenusPage();
-            add_action('admin_menu', static function () use ($settingsPage, $appearancePage, $setupPage, $rulesPage, $menusPage): void {
+            $productSearchPage = new ProductSearchPage();
+            add_action('admin_menu', static function () use ($settingsPage, $appearancePage, $setupPage, $rulesPage, $menusPage, $productSearchPage): void {
                 (new StatusPage())->register();
                 $settingsPage->register();
                 $setupPage->register();
                 $appearancePage->register();
                 $rulesPage->register();
                 $menusPage->register();
+                $productSearchPage->register();
             });
             add_action('admin_post_ascent_chatbot_save_settings', [$settingsPage, 'save']);
             add_action('admin_post_ascent_chatbot_save_appearance', [$appearancePage, 'save']);

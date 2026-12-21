@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Ascent\Chatbot\Presentation\Admin;
 
-use Ascent\Chatbot\Domain\Chatbot\ResponseEngine;
+use Ascent\Chatbot\Application\ChatResponder;
 use Ascent\Chatbot\Infrastructure\Persistence\RulesStore;
 
 final class RulesPage
@@ -177,6 +177,7 @@ final class RulesPage
         if (isset($_POST['ascent_chatbot_test_message'])) {
             check_admin_referer('ascent_chatbot_test_response');
             $message = sanitize_text_field($this->postedText('ascent_chatbot_test_message'));
+            $message = function_exists('mb_substr') ? mb_substr($message, 0, 300) : substr($message, 0, 300);
         }
         echo '<form method="post" action="' . esc_url(add_query_arg(['page' => 'ascent-chatbot-rules'], admin_url('admin.php'))) . '">';
         wp_nonce_field('ascent_chatbot_test_response');
@@ -184,11 +185,22 @@ final class RulesPage
         echo '<input id="ascent_chatbot_test_message" name="ascent_chatbot_test_message" type="text" class="regular-text" maxlength="300" value="' . esc_attr($message) . '" required> ';
         echo '<button type="submit" class="button">' . esc_html__('Probar respuesta', 'ascent-chatbot') . '</button></form>';
         if ($message !== '') {
-            $result = (new ResponseEngine())->resolve($message, $configuration);
+            $result = (new ChatResponder())->respond($message, $configuration);
             $rule = $result['matched_rule'] !== null ? $this->findRule($configuration['rules'], $result['matched_rule']) : null;
             echo '<div class="notice notice-info inline"><p><strong>';
-            echo $rule !== null ? esc_html(sprintf(__('Regla: %s', 'ascent-chatbot'), $rule['name'])) : esc_html__('Respuesta de respaldo', 'ascent-chatbot');
+            if ($rule !== null) {
+                echo esc_html(sprintf(__('Regla: %s', 'ascent-chatbot'), $rule['name']));
+            } elseif ($result['source'] === 'products') {
+                echo esc_html__('Productos encontrados', 'ascent-chatbot');
+            } elseif ($result['source'] === 'products_empty') {
+                echo esc_html__('Sin productos coincidentes', 'ascent-chatbot');
+            } elseif ($result['source'] === 'woocommerce_unavailable') {
+                echo esc_html__('WooCommerce no disponible', 'ascent-chatbot');
+            } else {
+                echo esc_html__('Respuesta de respaldo', 'ascent-chatbot');
+            }
             echo '</strong></p><p>' . nl2br(esc_html($result['response'])) . '</p></div>';
+            ProductResults::render($result['products']);
         }
     }
 
