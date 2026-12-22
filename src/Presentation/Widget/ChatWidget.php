@@ -68,6 +68,9 @@ final class ChatWidget
         $position = $appearance['position'] === 'left' ? 'left' : 'right';
         $shape = in_array($appearance['button_shape'], ['circle', 'rounded', 'square'], true) ? $appearance['button_shape'] : 'circle';
         $size = in_array($appearance['button_size'], ['small', 'medium', 'large'], true) ? $appearance['button_size'] : 'medium';
+        $iconSize = max(16, min(56, (int) $appearance['icon_size']));
+        $animation = $appearance['launcher_animation'] === 'sway' ? 'sway' : 'none';
+        $banner = trim((string) $appearance['banner_text']);
         $icon = in_array($appearance['button_icon'], ['chat', 'sparkle', 'cart', 'custom'], true) ? $appearance['button_icon'] : 'chat';
         $iconId = (int) $appearance['button_icon_attachment_id'];
         $customIcon = $icon === 'custom' && $iconId > 0 && wp_attachment_is_image($iconId)
@@ -91,8 +94,9 @@ final class ChatWidget
                 $style .= $property . ':' . $color . ';';
             }
         }
+        $style .= '--asc-icon-size:' . $iconSize . 'px;';
         $title = (string) $appearance['chat_title'];
-        echo '<div id="ascent-chatbot-widget" class="ascent-chatbot" data-position="' . esc_attr($position) . '" data-shape="' . esc_attr($shape) . '" data-size="' . esc_attr($size) . '" style="' . esc_attr($style) . '">';
+        echo '<div id="ascent-chatbot-widget" class="ascent-chatbot" data-position="' . esc_attr($position) . '" data-shape="' . esc_attr($shape) . '" data-size="' . esc_attr($size) . '" data-animation="' . esc_attr($animation) . '" style="' . esc_attr($style) . '">';
         echo '<button type="button" class="ascent-chatbot__launcher" data-ascent-launcher aria-expanded="false" aria-controls="ascent-chatbot-panel" aria-label="' . esc_attr(sprintf(__('Abrir chat: %s', 'ascent-chatbot'), $title)) . '">';
         if ($customIcon) {
             echo '<img src="' . esc_url($customIcon) . '" alt="" width="32" height="32">';
@@ -105,6 +109,9 @@ final class ChatWidget
             echo '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths[$icon] . '</svg>';
         }
         echo '</button>';
+        if ($banner !== '') {
+            echo '<button type="button" class="ascent-chatbot__banner" data-ascent-banner>' . esc_html($banner) . '</button>';
+        }
         echo '<section id="ascent-chatbot-panel" class="ascent-chatbot__panel" role="dialog" aria-label="' . esc_attr($title) . '" hidden>';
         echo '<header class="ascent-chatbot__header"><strong>' . esc_html($title) . '</strong><button type="button" class="ascent-chatbot__close" data-ascent-close aria-label="' . esc_attr__('Cerrar chat', 'ascent-chatbot') . '">×</button></header>';
         echo '<div class="ascent-chatbot__messages" data-ascent-messages role="log" aria-live="polite"></div>';

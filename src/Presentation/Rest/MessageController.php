@@ -26,13 +26,17 @@ final class MessageController
 
     public function handle(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $address = $_SERVER['REMOTE_ADDR'] ?? '';
-        if (! (new RequestLimiter())->allow(is_string($address) ? $address : '')) {
-            return new \WP_Error('ascent_chatbot_rate_limited', __('Espera un momento antes de volver a escribir.', 'ascent-chatbot'), ['status' => 429]);
-        }
         $input = $request->get_json_params();
         if (! is_array($input)) {
             return $this->invalidRequest();
+        }
+        $visitorId = $input['visitor_id'] ?? '';
+        if (! is_string($visitorId) || ($visitorId !== '' && ! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $visitorId))) {
+            return $this->invalidRequest();
+        }
+        $address = $_SERVER['REMOTE_ADDR'] ?? '';
+        if (! (new RequestLimiter())->allow(is_string($address) ? $address : '', $visitorId)) {
+            return new \WP_Error('ascent_chatbot_rate_limited', __('Espera un momento antes de volver a escribir.', 'ascent-chatbot'), ['status' => 429]);
         }
         $service = new ConversationService();
         if (isset($input['menu_id']) || isset($input['option_id'])) {

@@ -41,6 +41,9 @@ final class AppearanceStore
             'position' => 'right',
             'button_shape' => 'circle',
             'button_size' => 'medium',
+            'icon_size' => 28,
+            'launcher_animation' => 'sway',
+            'banner_text' => '',
             'button_icon' => 'chat',
             'button_icon_attachment_id' => 0,
         ];

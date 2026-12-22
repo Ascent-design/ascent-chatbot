@@ -31,6 +31,10 @@ final class ResponseEngine
                         continue;
                     }
                     $normalizedKeyword = $this->normalize($keyword);
+                    $greetings = ['hola', 'holi', 'hey', 'buenos dias', 'buenas tardes', 'buenas noches'];
+                    if (in_array($normalizedKeyword, $greetings, true) && $normalizedMessage !== $normalizedKeyword) {
+                        continue;
+                    }
                     if ($normalizedKeyword !== '' && str_contains(' ' . $normalizedMessage . ' ', ' ' . $normalizedKeyword . ' ')) {
                         return [
                             'response' => (string) ($rule['response'] ?? ''),

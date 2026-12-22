@@ -48,7 +48,7 @@ final class ChatResponder
         }
         if ($products !== []) {
             return [
-                'response' => '¡Claro! Mira estas opciones:',
+                'response' => $catalog->isPartialMatch() ? 'Encontré estas opciones relacionadas:' : '¡Claro! Mira estas opciones:',
                 'matched_rule' => null, 'products' => $products, 'source' => 'products', 'category_id' => $effectiveCategoryId,
             ];
         }

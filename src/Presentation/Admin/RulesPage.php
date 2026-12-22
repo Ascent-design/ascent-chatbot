@@ -140,8 +140,9 @@ final class RulesPage
         $this->textField('rule_name', __('Nombre', 'ascent-chatbot'), (string) ($rule['name'] ?? ''), 80);
         echo '<tr><th scope="row"><label for="rule_keywords">' . esc_html__('Palabras clave', 'ascent-chatbot') . '</label></th><td>';
         echo '<textarea id="rule_keywords" name="rule_keywords" class="large-text" rows="3" required>' . esc_textarea(implode("\n", $rule['keywords'] ?? [])) . '</textarea>';
-        echo '<p class="description">' . esc_html__('Ejemplo con comas:', 'ascent-chatbot') . ' <code>hola, buenos días, envío gratis</code>.</p>';
-        echo '<p class="description">' . esc_html__('O escribe una palabra o frase por línea:', 'ascent-chatbot') . '<br><code>hola</code><br><code>buenos días</code><br><code>envío gratis</code>. ';
+        echo '<p class="description">' . esc_html__('Ejemplo con comas:', 'ascent-chatbot') . ' <code>envío gratis, horario de atención</code>.</p>';
+        echo '<p class="description">' . esc_html__('O escribe una palabra o frase por línea:', 'ascent-chatbot') . '<br><code>envío gratis</code><br><code>horario de atención</code>. ';
+        echo esc_html__('No hace falta una regla para «hola»: el bot ya saluda automáticamente.', 'ascent-chatbot') . ' ';
         echo esc_html__('Máximo 20 palabras o frases por regla.', 'ascent-chatbot') . '</p></td></tr>';
         echo '<tr><th scope="row"><label for="rule_response">' . esc_html__('Respuesta', 'ascent-chatbot') . '</label></th><td>';
         echo '<textarea id="rule_response" name="rule_response" class="large-text" rows="4" maxlength="1000" required>' . esc_textarea((string) ($rule['response'] ?? '')) . '</textarea>';

@@ -51,7 +51,7 @@ expectSame($engine->resolve('holanda', $config)['matched_rule'], null, 'Word bou
 expectSame($engine->resolve('precio', $config)['response'], 'Contacta con nosotros.', 'Disabled rule and fallback');
 $store->upsert(['id' => 'greeting', 'name' => 'Saludo editado', 'keywords' => ['hola'], 'response' => 'Saludos.', 'priority' => 20, 'enabled' => true]);
 expectSame(count($store->get()['rules']), 3, 'Upsert without duplicate');
-expectSame($engine->resolve('hola y envío gratis', $store->get())['matched_rule'], 'greeting', 'Priority');
+expectSame($engine->resolve('hola y envío gratis', $store->get())['matched_rule'], 'shipping', 'Generic greeting does not hide request');
 $store->ensureDefaults();
 expectSame($engine->resolve('hola', $store->get())['response'], 'Saludos.', 'Reactivation preserves rules');
 $store->delete('greeting');

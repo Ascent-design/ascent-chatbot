@@ -8,6 +8,13 @@ use Ascent\Chatbot\Domain\Chatbot\ProductSearchQuery;
 
 final class ProductCatalog
 {
+    private bool $partialMatch = false;
+
+    public function isPartialMatch(): bool
+    {
+        return $this->partialMatch;
+    }
+
     public function isAvailable(): bool
     {
         return class_exists('WooCommerce', false)
@@ -18,6 +25,7 @@ final class ProductCatalog
     /** @return list<array{id: int, name: string, price_html: string, price_text: string, url: string, image_url: string, in_stock: bool}> */
     public function search(string $message, int $limit = 5, int $categoryId = 0): array
     {
+        $this->partialMatch = false;
         if (! $this->isAvailable()) {
             return [];
         }
@@ -68,6 +76,7 @@ final class ProductCatalog
         }
         $candidates = wc_get_products($args);
         $ranked = [];
+        $related = [];
         foreach ($candidates as $product) {
             if (! $product instanceof \WC_Product) {
                 continue;
@@ -77,23 +86,37 @@ final class ProductCatalog
             $assignedCategories = get_the_terms($product->get_id(), 'product_cat');
             $assignedCategoryIds = is_array($assignedCategories) ? array_map(static fn ($term): int => (int) $term->term_id, $assignedCategories) : [];
             $score = 0;
+            $matched = 0;
+            $strongMatch = false;
             foreach ($terms as $term) {
                 if (isset($categoryIdsByTerm[$term])) {
                     if (array_intersect($assignedCategoryIds, $categoryIdsByTerm[$term]) === []) {
-                        continue 2;
+                        continue;
                     }
                     $score += 4;
+                    $strongMatch = true;
                 } elseif (str_contains($name, $term)) {
                     $score += 3;
+                    $strongMatch = true;
                 } elseif (str_contains($details, $term)) {
                     $score++;
                 } else {
-                    continue 2;
+                    continue;
                 }
+                $matched++;
             }
-            $ranked[] = ['product' => $product, 'score' => $score];
+            if ($matched === count($terms)) {
+                $ranked[] = ['product' => $product, 'score' => $score];
+            } elseif ($matched > 0 && $strongMatch) {
+                $related[] = ['product' => $product, 'score' => $score, 'matched' => $matched];
+            }
         }
-        usort($ranked, static fn (array $a, array $b): int => ($b['score'] <=> $a['score']) ?: ($a['product']->get_id() <=> $b['product']->get_id()));
+        if ($ranked === [] && $related !== []) {
+            $ranked = $related;
+            $this->partialMatch = true;
+        }
+        usort($ranked, static fn (array $a, array $b): int => (($b['matched'] ?? count($terms)) <=> ($a['matched'] ?? count($terms)))
+            ?: (($b['score'] <=> $a['score']) ?: ($a['product']->get_id() <=> $b['product']->get_id())));
         return $this->formatProducts(array_map(static fn (array $row): \WC_Product => $row['product'], array_slice($ranked, 0, $limit)));
     }
 

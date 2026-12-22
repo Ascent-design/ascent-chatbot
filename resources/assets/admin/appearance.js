@@ -12,10 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const shape = field('button_shape');
         const size = field('button_size');
         const icon = field('button_icon');
+        const iconSize = field('icon_size');
+        const animation = field('launcher_animation');
+        const banner = field('banner_text');
         const iconId = field('button_icon_attachment_id');
         const customImage = preview.querySelector('[data-ascent-custom-icon]');
         const previewTitle = preview.querySelector('[data-ascent-preview-title]');
         const previewMessage = preview.querySelector('[data-ascent-preview-message]');
+        const previewBanner = preview.querySelector('[data-ascent-preview-banner]');
 
         const colors = {
             primary_color: '--ascent-chatbot-primary',
@@ -52,6 +56,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (icon) {
                 preview.dataset.icon = icon.value;
             }
+            if (iconSize) {
+                preview.style.setProperty('--ascent-chatbot-icon-size', `${iconSize.value}px`);
+            }
+            if (animation) {
+                preview.dataset.animation = animation.value;
+            }
+            if (banner && previewBanner) {
+                previewBanner.textContent = banner.value;
+                previewBanner.hidden = banner.value.trim() === '';
+            }
         };
 
         for (const id of Object.keys(colors)) {
@@ -63,6 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
         shape?.addEventListener('change', update);
         size?.addEventListener('change', update);
         icon?.addEventListener('change', update);
+        iconSize?.addEventListener('input', update);
+        animation?.addEventListener('change', update);
+        banner?.addEventListener('input', update);
 
         form.querySelector('[data-ascent-select-icon]')?.addEventListener('click', (event) => {
             if (!window.wp?.media) {

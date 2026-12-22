@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ASCENT Chatbot
  * Description: Chatbot comercial configurable para WordPress.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: ASCENT
  * Text Domain: ascent-chatbot
  * Requires PHP: 8.1
@@ -14,7 +14,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('ASCENT_CHATBOT_VERSION', '1.0.0');
+define('ASCENT_CHATBOT_VERSION', '1.1.0');
 define('ASCENT_CHATBOT_FILE', __FILE__);
 define('ASCENT_CHATBOT_PATH', plugin_dir_path(__FILE__));
 define('ASCENT_CHATBOT_URL', plugin_dir_url(__FILE__));

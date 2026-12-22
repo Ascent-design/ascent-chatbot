@@ -14,9 +14,38 @@
   const input = root.querySelector('[data-ascent-input]');
   const send = root.querySelector('[data-ascent-send]');
   const reset = root.querySelector('[data-ascent-reset]');
+  const banner = root.querySelector('[data-ascent-banner]');
   const welcome = root.querySelector('[data-ascent-welcome]').textContent.trim();
+  const storageKey = 'ascent_chatbot_conversation_v1';
+  const visitorKey = 'ascent_chatbot_visitor_v1';
+  let transcript = [];
+  let currentMenu = config.initialMenu;
+  let restoring = false;
   let categoryId = 0;
   let busy = false;
+
+  function visitorId() {
+    try {
+      let id = sessionStorage.getItem(visitorKey);
+      if (!id && window.crypto?.randomUUID) {
+        id = window.crypto.randomUUID();
+        sessionStorage.setItem(visitorKey, id);
+      }
+      return id || '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function saveState() {
+    if (restoring) return;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        savedAt: Date.now(), categoryId, transcript: transcript.slice(-40), menu: currentMenu,
+        open: !panel.hidden,
+      }));
+    } catch (_) { /* Storage may be unavailable or full. */ }
+  }
 
   function scrollToLatest() {
     messages.scrollTop = messages.scrollHeight;
@@ -29,6 +58,10 @@
     item.textContent = text;
     messages.appendChild(item);
     scrollToLatest();
+    if (!restoring) {
+      transcript.push({ type: 'message', text, kind });
+      saveState();
+    }
   }
 
   function showProducts(products) {
@@ -78,12 +111,17 @@
     });
     messages.appendChild(list);
     scrollToLatest();
+    if (!restoring) {
+      transcript.push({ type: 'products', products });
+      saveState();
+    }
   }
 
-  function showMenu(menu) {
+  function showMenu(menu, showPrompt = true) {
     options.replaceChildren();
     if (!menu) return;
-    if (menu.prompt) bubble(menu.prompt);
+    currentMenu = menu;
+    if (showPrompt && menu.prompt) bubble(menu.prompt);
     (menu.options || []).forEach((option) => {
       if (option.url) {
         const link = document.createElement('a');
@@ -98,11 +136,11 @@
       button.addEventListener('click', () => {
         if (busy) return;
         bubble(option.label, 'user');
-        options.replaceChildren();
         request({ menu_id: menu.id, option_id: option.id });
       });
       options.appendChild(button);
     });
+    saveState();
   }
 
   function setBusy(value) {
@@ -143,7 +181,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, visitor_id: visitorId() }),
       });
       if (response.status === 429) {
         result = { response: config.labels.rateLimit, products: [], menu: null, category_id: categoryId };
@@ -164,7 +202,7 @@
       categoryId = Number.isInteger(result.category_id) && result.category_id > 0 ? result.category_id : 0;
       bubble(result.response);
       showProducts(result.products);
-      showMenu(result.menu);
+      showMenu(result.menu || currentMenu || config.initialMenu, Boolean(result.menu));
     } else {
       bubble(config.labels.error);
     }
@@ -174,26 +212,57 @@
   function openPanel() {
     panel.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
+    saveState();
     input.focus();
   }
 
   function closePanel() {
     panel.hidden = true;
     launcher.setAttribute('aria-expanded', 'false');
+    saveState();
     launcher.focus();
   }
 
   function restart() {
+    transcript = [];
+    currentMenu = config.initialMenu;
     categoryId = 0;
     messages.replaceChildren();
     options.replaceChildren();
     input.value = '';
     bubble(welcome);
     showMenu(config.initialMenu);
-    input.focus();
+    if (!panel.hidden) input.focus();
+  }
+
+  function restore() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+      if (!saved || !Array.isArray(saved.transcript) || Date.now() - saved.savedAt > 2 * 60 * 60 * 1000) return false;
+      restoring = true;
+      transcript = saved.transcript.slice(-40);
+      categoryId = Number.isInteger(saved.categoryId) && saved.categoryId > 0 ? saved.categoryId : 0;
+      currentMenu = saved.menu && Array.isArray(saved.menu.options) ? saved.menu : config.initialMenu;
+      for (const item of transcript) {
+        if (item?.type === 'message' && typeof item.text === 'string') {
+          bubble(item.text, item.kind === 'user' ? 'user' : 'assistant');
+        } else if (item?.type === 'products' && Array.isArray(item.products)) {
+          showProducts(item.products);
+        }
+      }
+      showMenu(currentMenu, false);
+      panel.hidden = saved.open !== true;
+      launcher.setAttribute('aria-expanded', saved.open === true ? 'true' : 'false');
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      restoring = false;
+    }
   }
 
   launcher.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
+  banner?.addEventListener('click', openPanel);
   close.addEventListener('click', closePanel);
   reset.addEventListener('click', restart);
   root.addEventListener('keydown', (event) => {
@@ -205,9 +274,8 @@
     if (!message || busy) return;
     input.value = '';
     bubble(message, 'user');
-    options.replaceChildren();
     request({ message, category_id: categoryId });
   });
 
-  restart();
+  if (!restore()) restart();
 })();

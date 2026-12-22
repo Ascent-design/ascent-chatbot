@@ -80,6 +80,15 @@ final class ConfigurationTransfer
         $cleanAppearance['position'] = $this->choice($appearance, 'position', ['left', 'right']);
         $cleanAppearance['button_shape'] = $this->choice($appearance, 'button_shape', ['circle', 'rounded', 'square']);
         $cleanAppearance['button_size'] = $this->choice($appearance, 'button_size', ['small', 'medium', 'large']);
+        $iconSize = $appearance['icon_size'] ?? 28;
+        if (! is_int($iconSize) || $iconSize < 16 || $iconSize > 56) {
+            throw new \InvalidArgumentException('El tamaño del icono no es válido.');
+        }
+        $cleanAppearance['icon_size'] = $iconSize;
+        $cleanAppearance['launcher_animation'] = isset($appearance['launcher_animation'])
+            ? $this->choice($appearance, 'launcher_animation', ['sway', 'none']) : 'sway';
+        $cleanAppearance['banner_text'] = isset($appearance['banner_text'])
+            ? $this->text($appearance, 'banner_text', 80) : '';
         $icon = $this->choice($appearance, 'button_icon', ['chat', 'sparkle', 'cart', 'custom']);
         $cleanAppearance['button_icon'] = $icon === 'custom' ? 'chat' : $icon;
         $cleanAppearance['button_icon_attachment_id'] = 0;

@@ -134,6 +134,15 @@ final class AppearancePage
             'medium' => __('Mediano', 'ascent-chatbot'),
             'large' => __('Grande', 'ascent-chatbot'),
         ]);
+        echo '<tr><th scope="row"><label for="icon_size">' . esc_html__('Tamaño del icono', 'ascent-chatbot') . '</label></th><td>';
+        echo '<input id="icon_size" name="icon_size" type="number" min="16" max="56" step="1" value="' . esc_attr((string) $appearance['icon_size']) . '"> px';
+        echo '<p class="description">' . esc_html__('Entre 16 y 56 px. El icono siempre cabe dentro del botón.', 'ascent-chatbot') . '</p></td></tr>';
+        $this->selectField('launcher_animation', __('Animación del botón', 'ascent-chatbot'), (string) $appearance['launcher_animation'], [
+            'sway' => __('Oscilación suave', 'ascent-chatbot'),
+            'none' => __('Sin animación', 'ascent-chatbot'),
+        ]);
+        $this->textField('banner_text', __('Mensaje junto al botón', 'ascent-chatbot'), (string) $appearance['banner_text'], 80);
+        echo '<tr><th></th><td><p class="description">' . esc_html__('Opcional. Se muestra como invitación sobre el botón cuando el chat está cerrado.', 'ascent-chatbot') . '</p></td></tr>';
         $this->selectField('chat_position', __('Posición del chat', 'ascent-chatbot'), (string) $appearance['position'], [
             'right' => __('Derecha', 'ascent-chatbot'),
             'left' => __('Izquierda', 'ascent-chatbot'),
@@ -141,12 +150,12 @@ final class AppearancePage
         echo '</tbody></table></div>';
 
         echo '<div class="ascent-chatbot-preview-wrap"><h2>' . esc_html__('Vista previa', 'ascent-chatbot') . '</h2>';
-        echo '<div class="ascent-chatbot-preview" data-ascent-preview data-position="' . esc_attr((string) $appearance['position']) . '" data-icon="' . esc_attr((string) $appearance['button_icon']) . '" data-shape="' . esc_attr((string) $appearance['button_shape']) . '" data-size="' . esc_attr((string) $appearance['button_size']) . '"';
-        echo ' style="' . esc_attr($this->previewStyle($appearance)) . '">';
+        echo '<div class="ascent-chatbot-preview" data-ascent-preview data-position="' . esc_attr((string) $appearance['position']) . '" data-icon="' . esc_attr((string) $appearance['button_icon']) . '" data-shape="' . esc_attr((string) $appearance['button_shape']) . '" data-size="' . esc_attr((string) $appearance['button_size']) . '" data-animation="' . esc_attr((string) $appearance['launcher_animation']) . '"';
+        echo ' style="' . esc_attr($this->previewStyle($appearance) . ';--ascent-chatbot-icon-size:' . (int) $appearance['icon_size'] . 'px') . '">';
         echo '<div class="ascent-chatbot-preview__window">';
         echo '<div class="ascent-chatbot-preview__header" data-ascent-preview-title>' . esc_html((string) $appearance['chat_title']) . '</div>';
         echo '<div class="ascent-chatbot-preview__body"><p data-ascent-preview-message>' . esc_html((string) $appearance['welcome_message']) . '</p></div>';
-        echo '</div><span class="ascent-chatbot-preview__launcher" aria-hidden="true">';
+        echo '</div><span class="ascent-chatbot-preview__banner" data-ascent-preview-banner' . ($appearance['banner_text'] === '' ? ' hidden' : '') . '>' . esc_html((string) $appearance['banner_text']) . '</span><span class="ascent-chatbot-preview__launcher" aria-hidden="true">';
         echo '<span class="dashicons dashicons-format-chat" data-ascent-icon="chat"></span>';
         echo '<span class="dashicons dashicons-star-filled" data-ascent-icon="sparkle"></span>';
         echo '<span class="dashicons dashicons-cart" data-ascent-icon="cart"></span>';
@@ -175,6 +184,15 @@ final class AppearancePage
         $size = $this->allowedValue('button_size', ['small', 'medium', 'large']);
         $icon = $this->allowedValue('button_icon', ['chat', 'sparkle', 'cart', 'custom']);
         $iconId = absint($this->postedText('button_icon_attachment_id'));
+        $iconSize = (int) $this->postedText('icon_size');
+        if ($iconSize < 16 || $iconSize > 56) {
+            wp_die(esc_html__('El tamaño del icono debe estar entre 16 y 56 px.', 'ascent-chatbot'));
+        }
+        $bannerText = sanitize_text_field($this->postedText('banner_text'));
+        $bannerLength = function_exists('mb_strlen') ? mb_strlen($bannerText, 'UTF-8') : strlen($bannerText);
+        if ($bannerLength > 80) {
+            wp_die(esc_html__('El mensaje del botón no puede superar 80 caracteres.', 'ascent-chatbot'));
+        }
         if ($icon === 'custom' && ($iconId === 0 || ! wp_attachment_is_image($iconId))) {
             wp_die(esc_html__('Elige una imagen válida para el icono personalizado.', 'ascent-chatbot'));
         }
@@ -185,6 +203,9 @@ final class AppearancePage
             'position' => $position,
             'button_shape' => $shape,
             'button_size' => $size,
+            'icon_size' => $iconSize,
+            'launcher_animation' => $this->allowedValue('launcher_animation', ['sway', 'none']),
+            'banner_text' => $bannerText,
             'button_icon' => $icon,
             'button_icon_attachment_id' => $iconId,
         ]);
