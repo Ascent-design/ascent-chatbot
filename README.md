@@ -1,6 +1,6 @@
 # ASCENT Chatbot
 
-Plugin privado de WordPress. La versión 1.1.1 permite transferir la configuración entre sitios y limita las consultas al chat público. Incluye reglas, menús, búsqueda de productos de WooCommerce y enlaces configurables a WhatsApp. Requiere PHP 8.1 o superior. WooCommerce es opcional.
+Plugin privado de WordPress. La versión 1.1.2 permite transferir la configuración entre sitios y limita las consultas al chat público. Incluye reglas, menús, búsqueda de productos de WooCommerce y enlaces configurables a WhatsApp. Requiere PHP 8.1 o superior. WooCommerce es opcional.
 
 ## Instalación local
 
@@ -21,7 +21,7 @@ Plugin privado de WordPress. La versión 1.1.1 permite transferir la configuraci
 
 El icono puede ser Chat, Estrella, Carrito o una imagen elegida de la biblioteca multimedia de WordPress. La opción guarda el ID de la imagen, no una URL externa. El botón permanece fijo al abrir el panel. El mensaje de invitación es opcional y abre el chat al pulsarlo. La oscilación se detiene con el panel abierto o cuando el visitante prefiere menos movimiento.
 
-La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `1.1.1`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules`, `ascent_chatbot_menus` y `ascent_chatbot_whatsapp`. La integración con WhatsApp comienza desactivada. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos.
+La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `1.1.2`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules`, `ascent_chatbot_menus` y `ascent_chatbot_whatsapp`. La integración con WhatsApp comienza desactivada. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos.
 
 Las coincidencias ignoran mayúsculas y tildes y respetan límites de palabras. El motor de respuestas es PHP puro, sin IA ni servicios externos. Las reglas activas tienen prioridad sobre la búsqueda, salvo saludos genéricos dentro de preguntas más largas. La búsqueda usa el almacén de productos y las categorías de WooCommerce y devuelve como máximo cinco productos publicados y visibles en búsquedas. Si no hay coincidencia completa, ofrece opciones relacionadas. Si WooCommerce no está activo, el plugin continúa funcionando. El chat usa el endpoint público `POST /wp-json/ascent-chatbot/v1/message` únicamente cuando está habilitado. El historial se guarda solo en `sessionStorage` del navegador durante la navegación; no se envía al servidor como historial.
 
@@ -35,7 +35,7 @@ Desde la raíz del proyecto, ejecuta `composer install --no-dev --optimize-autol
 
 ## ZIP instalable
 
-En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-1.1.1.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
+En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-1.1.2.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
 
 En WordPress también puedes instalarlo mediante **Plugins → Añadir nuevo → Subir plugin**. No hay migraciones ni eliminación de datos en esta fase.
 
