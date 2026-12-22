@@ -33,6 +33,7 @@
   color: var(--asc-button-text, #fff);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
 }
+#ascent-chatbot-widget .ascent-chatbot__launcher { padding: 0; }
 [data-position="left"] .ascent-chatbot__launcher { margin-left: 0; }
 [data-shape="rounded"] .ascent-chatbot__launcher { border-radius: 18px; }
 [data-shape="square"] .ascent-chatbot__launcher { border-radius: 4px; }
