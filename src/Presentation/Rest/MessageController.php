@@ -6,6 +6,7 @@ namespace Ascent\Chatbot\Presentation\Rest;
 
 use Ascent\Chatbot\Application\ConversationService;
 use Ascent\Chatbot\Infrastructure\Persistence\SettingsStore;
+use Ascent\Chatbot\Infrastructure\WordPress\RequestLimiter;
 
 final class MessageController
 {
@@ -25,6 +26,10 @@ final class MessageController
 
     public function handle(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
+        $address = $_SERVER['REMOTE_ADDR'] ?? '';
+        if (! (new RequestLimiter())->allow(is_string($address) ? $address : '')) {
+            return new \WP_Error('ascent_chatbot_rate_limited', __('Espera un momento antes de volver a escribir.', 'ascent-chatbot'), ['status' => 429]);
+        }
         $input = $request->get_json_params();
         if (! is_array($input)) {
             return $this->invalidRequest();

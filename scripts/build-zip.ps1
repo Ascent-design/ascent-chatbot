@@ -26,6 +26,9 @@ try {
     if (Test-Path -LiteralPath (Join-Path $projectRoot 'resources')) {
         Copy-Item -LiteralPath (Join-Path $projectRoot 'resources') -Destination $pluginRoot -Recurse
     }
+    if (Test-Path -LiteralPath (Join-Path $projectRoot 'docs')) {
+        Copy-Item -LiteralPath (Join-Path $projectRoot 'docs') -Destination $pluginRoot -Recurse
+    }
 
     $composer = Get-Command composer -ErrorAction SilentlyContinue
     if ($null -ne $composer) {

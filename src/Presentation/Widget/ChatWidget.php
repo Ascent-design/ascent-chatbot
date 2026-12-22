@@ -37,6 +37,7 @@ final class ChatWidget
                 'send' => __('Enviar', 'ascent-chatbot'),
                 'typing' => __('Escribiendo…', 'ascent-chatbot'),
                 'error' => __('Uy, algo salió mal. ¿Lo intentamos otra vez?', 'ascent-chatbot'),
+                'rateLimit' => __('Recibí muchos mensajes seguidos. Espera un minuto y continuamos.', 'ascent-chatbot'),
                 'priceMissing' => __('Precio no disponible', 'ascent-chatbot'),
                 'outOfStock' => __('Agotado', 'ascent-chatbot'),
             ],

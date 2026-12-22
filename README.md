@@ -1,6 +1,6 @@
 # ASCENT Chatbot
 
-Plugin privado de WordPress. La versión 0.8.0 añade enlaces configurables a WhatsApp desde el chat y los resultados de productos. Los menús pueden responder, buscar productos, abrir otro menú o llevar a una página. Requiere PHP 8.1 o superior. WooCommerce es opcional.
+Plugin privado de WordPress. La versión 1.0.0 permite transferir la configuración entre sitios y limita las consultas al chat público. Incluye reglas, menús, búsqueda de productos de WooCommerce y enlaces configurables a WhatsApp. Requiere PHP 8.1 o superior. WooCommerce es opcional.
 
 ## Instalación local
 
@@ -17,14 +17,17 @@ Plugin privado de WordPress. La versión 0.8.0 añade enlaces configurables a Wh
 11. Abre **ASCENT Chatbot → WhatsApp**, escribe el número del negocio con código de país y un mensaje preparado, marca **Mostrar enlaces de WhatsApp en el chat** y guarda. Puedes dejarlo desactivado para ocultar los enlaces. El número debe corresponder a una cuenta de WhatsApp activa. El enlace solo abre WhatsApp; el visitante decide si envía el mensaje.
 12. En **Configuración**, marca **Chatbot habilitado**. Abre la página pública del sitio, pulsa el botón de chat y prueba `ropa` y después `negra`. El chat mantiene temporalmente la categoría mientras la página siga abierta. También puedes pulsar los botones del menú. **Reiniciar conversación** borra ese contexto. Verifica el botón **Hablar por WhatsApp** y, si aparecen productos, **Consultar por WhatsApp**. Este último prepara un texto con el producto y su enlace.
 13. Desactiva y reactiva el plugin para verificar que se conservan `ascent_chatbot_settings`, `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules`, `ascent_chatbot_menus` y `ascent_chatbot_whatsapp`.
+14. En **ASCENT Chatbot → Importar y exportar**, descarga un JSON con los ajustes del sitio. Para llevarlos a otro WordPress, instala allí el plugin, abre la misma página, selecciona el JSON y confirma el reemplazo. La importación valida el archivo antes de cambiar opciones y deja el chat y WhatsApp desactivados. Revisa el número, los enlaces y los textos, vuelve a elegir un icono personalizado si lo usabas y habilita ambos ajustes cuando estés conforme.
 
 El icono puede ser Chat, Estrella, Carrito o una imagen elegida de la biblioteca multimedia de WordPress. La opción guarda el ID de la imagen, no una URL externa. El chat público usa el título, mensaje, colores, icono, forma, tamaño y posición guardados en **Apariencia**.
 
-La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `0.8.0`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules`, `ascent_chatbot_menus` y `ascent_chatbot_whatsapp`. La integración con WhatsApp comienza desactivada. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos.
+La activación crea la opción `ascent_chatbot_settings` con `plugin_version` = `1.0.0`, `setup_completed` = `false` y `chatbot_enabled` = `false`, además de `ascent_chatbot_business`, `ascent_chatbot_appearance`, `ascent_chatbot_rules`, `ascent_chatbot_menus` y `ascent_chatbot_whatsapp`. La integración con WhatsApp comienza desactivada. El asistente marca `setup_completed` como `true` solo al finalizar. En actualizaciones y reactivaciones se conservan los ajustes existentes. La desactivación no borra datos.
 
 Las coincidencias ignoran mayúsculas y tildes y respetan límites de palabras. El motor de respuestas es PHP puro, sin IA ni servicios externos. Las reglas activas tienen prioridad sobre la búsqueda. La búsqueda usa el almacén de productos y las categorías de WooCommerce y devuelve como máximo cinco productos publicados y visibles en búsquedas. Si WooCommerce no está activo, el plugin continúa funcionando. El chat usa el endpoint público `POST /wp-json/ascent-chatbot/v1/message` únicamente cuando está habilitado; no guarda el historial de mensajes.
 
 Mientras espera una respuesta, el chat muestra tres puntos animados y anuncia «Escribiendo…» a lectores de pantalla. La animación se desactiva si el visitante prefiere movimiento reducido. Los textos personalizados ya guardados se conservan.
+
+El endpoint público admite hasta 30 consultas por dirección IP en un periodo de 60 segundos mediante transients de WordPress; cuando se supera el límite devuelve HTTP 429. Esta protección básica no sustituye los controles de tráfico del servidor. Los archivos de exportación pueden incluir correo y número de contacto del negocio: guárdalos en un lugar privado. La importación admite únicamente JSON del propio plugin de hasta 256 KB; no importa archivos multimedia ni datos de productos.
 
 ## Dependencias y autoloading
 
@@ -32,9 +35,11 @@ Desde la raíz del proyecto, ejecuta `composer install --no-dev --optimize-autol
 
 ## ZIP instalable
 
-En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-0.8.0.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
+En PowerShell ejecuta `./scripts/build-zip.ps1`. El ZIP se genera en `dist/ascent-chatbot-1.0.0.zip` con una carpeta raíz `ascent-chatbot/`. El script usa Composer para generar `vendor/autoload.php` de producción si está disponible; en cualquier caso incluye `autoload.php`. Solo empaqueta los archivos permitidos del plugin y excluye Git, pruebas y dependencias de desarrollo. Para cambiar la ubicación: `./scripts/build-zip.ps1 -OutputPath C:\ruta\ascent-chatbot.zip`.
 
 En WordPress también puedes instalarlo mediante **Plugins → Añadir nuevo → Subir plugin**. No hay migraciones ni eliminación de datos en esta fase.
+
+Para la primera prueba en Verse, sigue [la guía de instalación y comprobación](docs/verse-test.md).
 
 ## Desarrollo con LocalWP
 

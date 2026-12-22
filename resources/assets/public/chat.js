@@ -145,8 +145,13 @@
         credentials: 'same-origin',
         body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      result = await response.json();
+      if (response.status === 429) {
+        result = { response: config.labels.rateLimit, products: [], menu: null, category_id: categoryId };
+      } else if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      } else {
+        result = await response.json();
+      }
       const remaining = 550 - (performance.now() - started);
       if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
     } catch (_) {
