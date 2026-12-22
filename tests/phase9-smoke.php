@@ -68,5 +68,8 @@ for ($i = 0; $i < 30; $i++) {
 expectSame($limiter->allow('192.0.2.5'), false, 'Thirty-first request blocked');
 expectSame($limiter->allow('192.0.2.6'), true, 'Other address remains allowed');
 expectSame($limiter->allow('not-an-ip'), false, 'Invalid address blocked');
+$key = 'ascent_chatbot_rate_' . hash_hmac('sha256', '192.0.2.5', 'test-salt');
+$transients[$key]['reset_at'] = time() - 1;
+expectSame($limiter->allow('192.0.2.5'), true, 'Expired window resets the counter');
 
 echo "Phase 9 smoke checks passed\n";
